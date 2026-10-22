@@ -21,7 +21,8 @@ async function optionsData(): Promise<Plugin> {
     ...EXTENSION_PLUGINS.map((id, i) => `import * as m${i} from ${JSON.stringify(path.join(PLUGINS, id, 'meta.ts'))};`),
     'export const plugins = [',
     ...EXTENSION_PLUGINS.map(
-      (id, i) => `  { id: ${JSON.stringify(id)}, name: m${i}.pluginName, description: m${i}.description },`,
+      (id, i) =>
+        `  { id: ${JSON.stringify(id)}, name: m${i}.pluginName, description: m${i}.description, settings: m${i}.settings ?? {} },`,
     ),
     '];',
     `export const themes = ${JSON.stringify(themes)};`,
@@ -88,6 +89,12 @@ export async function buildExtension({
   const manifest = JSON.parse(await readFile(path.join(source, `${browser}/manifest.json`), 'utf8'));
   // Keep the manifest numeric even for local builds whose app version has a git suffix.
   manifest.version = `2.0.${versions.build}`;
+  if (browser === 'firefox' && process.env.SLICK_FIREFOX_CHANNEL === 'listed') {
+    manifest.version += '.1';
+    delete manifest.browser_specific_settings.gecko.update_url;
+    // AMO only allows userScripts in user script managers.
+    manifest.optional_permissions = manifest.optional_permissions.filter((name: string) => name !== 'userScripts');
+  }
   const entries: Record<string, Uint8Array> = {
     'manifest.json': Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`),
     'page.js': await readFile(path.join(out, 'page.js')),

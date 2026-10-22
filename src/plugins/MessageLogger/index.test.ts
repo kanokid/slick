@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { build } from 'esbuild';
+import { ScopedStorage } from '../../app/api/storage.ts';
 
 const bundle = await build({
   entryPoints: [new URL('./index.ts', import.meta.url).pathname],
@@ -147,7 +148,7 @@ test('RTM deletes restore previews in the file slot after restart and remove the
   assert.equal(values.size, 0);
 });
 
-test('edit exclusions match sender IDs across message payloads and leave deletes intact', async (t) => {
+test('sender exclusions match IDs across message payloads and skip edits and deletes', async (t) => {
   const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
   Object.defineProperty(globalThis, 'React', {
     configurable: true,
@@ -230,7 +231,31 @@ test('edit exclusions match sender IDs across message payloads and leave deletes
   plugin.flush();
   await drain();
   assert.equal(values.get('entry:C:app').edits.length, 1);
-  assert.equal(values.get('entry:C:app').deleted, true);
+  assert.equal(values.get('entry:C:app').deleted, undefined);
+
+  config.ignoreEditsFrom = 'A08GT3TM7A4,UIGNORED,BIGNORED';
+
+  for (const [ts, previous_message] of [
+    ['del-app', { app_id: 'A08GT3TM7A4' }],
+    ['del-user', { user: 'UIGNORED' }],
+    ['del-profile', { bot_profile: { id: 'BIGNORED' } }],
+  ] as const)
+    plugin.record({ type: 'message', subtype: 'message_deleted', channel: 'C', deleted_ts: ts, previous_message });
+  cached.set('del-cached', { ts: 'del-cached', text: 'cached', bot_id: 'BIGNORED' });
+  plugin.record({ type: 'message', subtype: 'message_deleted', channel: 'C', deleted_ts: 'del-cached' });
+  plugin.record({
+    type: 'message',
+    subtype: 'message_deleted',
+    channel: 'C',
+    deleted_ts: 'del-other',
+    previous_message: { ts: 'del-other', text: 'kept', user: 'UOTHER' },
+  });
+  plugin.flush();
+  await drain();
+  assert.deepEqual(
+    [...values.keys()].filter((key) => key.startsWith('entry:C:del-')),
+    ['entry:C:del-other'],
+  );
 });
 
 test('admin-hidden threads restore parent and replies as deletions, not edits', async (t) => {
@@ -327,7 +352,7 @@ test('admin-hidden threads restore parent and replies as deletions, not edits', 
   assert.equal(plugin.entries.get('C:5').message.text, 'cached reply');
 });
 
-function loggerFixture(t: import('node:test').TestContext) {
+function loggerFixture(t: import('node:test').TestContext, storage?: ScopedStorage) {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'React');
   const React = {
     createContext: () => ({ Provider: 'provider' }),
@@ -340,6 +365,7 @@ function loggerFixture(t: import('node:test').TestContext) {
   const raw = new Map<string, any>();
   const values = new Map<string, any>();
   const patches = new Map<string, any>();
+  const controller = new AbortController();
   const config = {
     saveImages: false,
     retentionDays: 30,
@@ -348,11 +374,21 @@ function loggerFixture(t: import('node:test').TestContext) {
     ignoreEditsFrom: 'IGNORED',
   };
   const api = {
+    signal: controller.signal,
     react: React,
     patchComponent: (name: string, patch: unknown) => patches.set(name, patch),
-    messages: { getRawMessage: (_channel: string, ts: string) => raw.get(ts) },
+    messages: {
+      getRawMessage: (_channel: string, ts: string) => raw.get(ts),
+      getMessageBotId: (msg: any) => msg?.bot_id ?? msg?.bot_profile?.id,
+    },
     redux: { getRawState: () => ({ bootData: { user_id: 'ME' } }), refresh() {}, usePatchVersion: () => 0 },
-    storage: {
+    storage: storage ?? {
+      async entries(prefix: string) {
+        return new Map([...values].filter(([key]) => key.startsWith(prefix)));
+      },
+      async get(key: string, fallback: unknown) {
+        return values.get(key) ?? fallback;
+      },
       async set(key: string, value: unknown) {
         values.set(key, value);
         return true;
@@ -365,6 +401,7 @@ function loggerFixture(t: import('node:test').TestContext) {
   const plugin = new MessageLogger(api, config);
   t.after(() => {
     plugin.stop();
+    controller.abort();
     if (previous) Object.defineProperty(globalThis, 'React', previous);
     else Reflect.deleteProperty(globalThis, 'React');
   });
@@ -385,7 +422,7 @@ function loggerFixture(t: import('node:test').TestContext) {
       message,
       previous_message,
     });
-  return { plugin, raw, values, deletion, edit, config, patches, React };
+  return { plugin, raw, values, deletion, edit, config, patches, React, controller, api };
 }
 
 function richMessage(body: string, extra = {}) {
@@ -401,7 +438,7 @@ function richMessage(body: string, extra = {}) {
   };
 }
 
-test('delete preserves observed blocks over a swapped previous_message and displays the evasion notice', async (t) => {
+test('delete preserves observed blocks over a swapped previous_message without displaying a notice', async (t) => {
   const f = loggerFixture(t);
   const original = richMessage('lmaoo');
   f.plugin.remember(original);
@@ -425,10 +462,8 @@ test('delete preserves observed blocks over a swapped previous_message and displ
   const row = f.plugin.renderRow(() => null, { msg: entry.message });
   f.React.useContext = () => row.props.value;
   const body = f.patches.get('Blocks')(() => null)({ msg: entry.message });
-  const notice = body.children[2];
-  assert.equal(row.children[0].children[0].children.length, 1, 'notice belongs inside the body, not beside the row');
-  assert.equal(notice.props.className, 'slick-ml-evasion');
-  assert.equal(notice.children[0], 'this user is trying to evade the message logger');
+  assert.equal(body.children.length, 2, 'body contains only edit history and the original content');
+  assert.equal(body.children[0], null, 'a recovered deletion does not add edit history');
   f.plugin.flush();
   await drain();
   assert.equal(f.values.get('entry:C:1').evaded, true);
@@ -481,6 +516,20 @@ test('history rows and raw Redux messages protect deletes even without an RTM ar
   assert.equal(f.plugin.entries.get('C:3').evaded, undefined);
 });
 
+test('strict anchor mode skips history-loaded bot anchors and pinned bot messages only', (t) => {
+  const f = loggerFixture(t);
+  const bot = { user: 'UBOT', bot_id: 'B', bot_profile: { id: 'B', app_id: 'A' } };
+  f.raw.set('1', { channel: 'C', ts: '1', ...bot, text: 'anchor', metadata: { event_type: 'anchor_poll' } });
+  f.deletion({ ts: '1', text: 'anchor' }, { deleted_ts: '1' });
+  f.raw.set('2', { channel: 'C', ts: '2', ...bot, text: 'pinned', pinned_to: ['C'] });
+  f.deletion({ ts: '2', text: 'pinned' }, { deleted_ts: '2' });
+  f.raw.set('3', { channel: 'C', ts: '3', ...bot, text: 'unpinned bot' });
+  f.deletion({ ts: '3', text: 'unpinned bot' }, { deleted_ts: '3' });
+  f.raw.set('4', { channel: 'C', ts: '4', user: 'U', text: 'pinned human', pinned_to: ['C'] });
+  f.deletion({ ts: '4', text: 'pinned human' }, { deleted_ts: '4' });
+  assert.deepEqual([...f.plugin.entries.keys()].toSorted(), ['C:3', 'C:4']);
+});
+
 test('legitimate fallback differences, repeated edits, and different revisions do not allege evasion', (t) => {
   const f = loggerFixture(t);
   const first = richMessage('first');
@@ -509,6 +558,7 @@ test('ignored edits still update the observed body for subsequent deletes', (t) 
   f.plugin.remember(first);
   f.edit(second, first);
   assert.equal(f.plugin.entries.size, 0);
+  f.config.ignoreEditsFrom = '';
   f.deletion({ ts: '1', text: 'fake' });
   assert.equal(f.plugin.entries.get('C:1').message.blocks[0].elements[0].elements[0].text, 'second');
 });
@@ -627,4 +677,248 @@ test('an already advanced Redux cache does not turn a normal edit into evasion',
   f.deletion(second);
   assert.equal(f.plugin.entries.get('C:1').evaded, undefined);
   assert.equal(f.plugin.entries.get('C:1').message.text, '/hj');
+});
+
+test('own edits log the previous body after Slack optimistically updated the row', (t) => {
+  const f = loggerFixture(t);
+  f.config.ignoreSelf = false;
+  const first = richMessage('first', { user: 'ME', text: 'first' });
+  const second = richMessage('second', { user: 'ME', text: 'second', edited: { ts: '2' } });
+  f.plugin.remember(first);
+  f.plugin.renderRow(() => null, { msg: richMessage('second', { user: 'ME', text: 'first' }) });
+  f.edit(second, first);
+  assert.deepEqual(f.plugin.entries.get('C:1').edits, [{ oldText: 'first', newText: 'second' }]);
+  assert.equal(f.plugin.entries.get('C:1').evaded, undefined);
+  f.plugin.renderRow(() => null, { msg: richMessage('third', { user: 'ME', text: 'second' }) });
+  f.edit(richMessage('third', { user: 'ME', text: 'third', edited: { ts: '3' } }), second);
+  assert.deepEqual(f.plugin.entries.get('C:1').edits, [
+    { oldText: 'first', newText: 'second' },
+    { oldText: 'second', newText: 'third' },
+  ]);
+  assert.equal(f.plugin.entries.get('C:1').evaded, undefined);
+});
+
+test('channel-scoped row misses avoid scanning the canonical archive', (t) => {
+  const f = loggerFixture(t);
+  for (let i = 0; i < 1000; i++) f.plugin.setEntry(`C:${i}`, { channel: 'C', ts: `${i}`, at: Date.now() });
+  const wanted = f.plugin.entries.get('C:1');
+  f.plugin.entries.values = () => {
+    throw new Error('Known-channel rows must not scan canonical entries');
+  };
+  assert.equal(f.plugin.entryFor({ channel: 'C', ts: '1' }), wanted);
+  assert.equal(f.plugin.entryFor({ channel: 'C', ts: 'missing' }), undefined);
+  assert.equal(f.plugin.entryFor({ ts: 'missing' }, 'C'), undefined);
+  assert.equal(f.plugin.legacyEntries.size, 0);
+});
+
+test('legacy-key and context-free lookups preserve channel matching and ambiguity rules', (t) => {
+  const f = loggerFixture(t);
+  const legacy = { channel: 'C', ts: '1', at: Date.now() };
+  f.plugin.setEntry('old-storage-key', legacy);
+  assert.equal(f.plugin.entryFor({ ts: '1' }), legacy);
+  assert.equal(f.plugin.entryFor({ ts: '1' }, 'C'), legacy);
+  assert.equal(f.plugin.entryFor({ channel: 'OTHER', ts: '1' }, 'C'), undefined);
+  const unknownChannel = { channel: '', ts: '2', at: Date.now() };
+  f.plugin.setEntry(':2', unknownChannel);
+  assert.equal(f.plugin.entryFor({ channel: 'C', ts: '2' }), unknownChannel);
+  f.plugin.setEntry('another-old-key', { channel: 'C', ts: '2', at: Date.now() });
+  assert.equal(f.plugin.entryFor({ channel: 'C', ts: '2' }), undefined);
+  assert.equal(f.plugin.entryFor({ ts: '2' }), undefined);
+  const canonical = { channel: 'C', ts: '2', at: Date.now() };
+  f.plugin.setEntry('C:2', canonical);
+  assert.equal(
+    f.plugin.entryFor({ channel: 'C', ts: '2' }),
+    canonical,
+    'an exact key still wins over fallback ambiguity',
+  );
+  assert.equal(f.plugin.entryFor({ channel: 'C', ts: 2 }), undefined);
+});
+
+test('legacy lookup bookkeeping follows replacement, expiry, dismissal and restore', async (t) => {
+  const f = loggerFixture(t);
+  const old = { channel: '', ts: '1', at: Date.now() };
+  f.plugin.setEntry('C:1', old);
+  assert.equal(f.plugin.legacyEntries.size, 1);
+  const canonical = { channel: 'C', ts: '1', at: Date.now(), edits: [{ oldText: 'a', newText: 'b' }] };
+  f.plugin.setEntry('C:1', canonical);
+  assert.equal(f.plugin.legacyEntries.size, 0);
+  f.plugin.hideEdits(canonical);
+  assert.equal(f.plugin.entryFor({ channel: 'C', ts: '1' }), undefined);
+  f.plugin.setEntry('old-storage-key', { ...old, at: 1 });
+  f.plugin.cap();
+  assert.equal(f.plugin.legacyEntries.size, 0);
+  assert.equal(f.plugin.entryFor({ ts: '1' }), undefined);
+  f.plugin.flush();
+  await f.plugin.writes;
+  const restored = { channel: 'C', ts: '3', at: Date.now(), deleted: true };
+  f.values.set('entry:archived-key', restored);
+  f.values.set('entry::4', { channel: '', ts: '4', at: Date.now() });
+  f.plugin.log = () => {};
+  await f.plugin.restore();
+  assert.equal(f.plugin.entryFor({ channel: 'C', ts: '3' }), restored);
+  assert.equal(f.plugin.entryFor({ channel: 'C', ts: '4' }), f.values.get('entry::4'));
+  assert.equal(f.plugin.legacyEntries.size, 2);
+  assert.ok(f.values.has('entry:archived-key'), 'restoring does not rewrite historical storage keys');
+  f.plugin.forget('archived-key');
+  assert.equal(f.plugin.entryFor({ channel: 'C', ts: '3' }), undefined);
+  assert.equal(f.plugin.legacyEntries.size, 1);
+});
+
+function pausedRestoreFixture(t: import('node:test').TestContext) {
+  const files = new Map<string, string>();
+  const at = Date.now();
+  files.set(
+    'entry:C:1',
+    JSON.stringify({
+      channel: 'C',
+      ts: '1',
+      at,
+      message: { channel: 'C', ts: '1', user: 'U', text: 'stored' },
+      edits: [{ oldText: 'original', newText: 'stored' }],
+    }),
+  );
+  files.set('entry:historical-key', JSON.stringify({ channel: 'D', ts: '2', at }));
+  for (let i = 0; i < 63; i++) files.set(`entry:Z:${i}`, JSON.stringify({ channel: 'Z', ts: `${i}`, at }));
+  let mutations = 0;
+  const storage = new ScopedStorage({
+    list: async () => [...files.keys()],
+    read: async (key) => files.get(key) ?? null,
+    readAll: async (prefix = '') => Object.fromEntries([...files].filter(([key]) => key.startsWith(prefix))),
+    write: async (key, value) => {
+      mutations++;
+      files.set(key, value);
+      return true;
+    },
+    delete: async (key) => {
+      mutations++;
+      return files.delete(key);
+    },
+    clear: async () => {
+      mutations++;
+      files.clear();
+      return true;
+    },
+  });
+  const f = loggerFixture(t, storage);
+  f.plugin.log = () => {};
+  const pending: (() => void)[] = [];
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'scheduler');
+  const scheduler = { yield: () => new Promise<void>((resolve) => pending.push(resolve)) };
+  Object.defineProperty(globalThis, 'scheduler', { configurable: true, value: scheduler });
+  t.after(() => {
+    if (descriptor) Object.defineProperty(globalThis, 'scheduler', descriptor);
+    else Reflect.deleteProperty(globalThis, 'scheduler');
+  });
+  let now = 0;
+  t.mock.method(performance, 'now', () => (now += 10));
+  return { ...f, files, pending, mutations: () => mutations };
+}
+
+test('live edits remain authoritative when archive parsing pauses before legacy indexing', async (t) => {
+  const f = pausedRestoreFixture(t);
+  const restoring = f.plugin.restore();
+  await drain();
+  assert.equal(f.pending.length, 1, 'the actual storage parser paused after 64 records');
+  assert.equal(f.plugin.entries.size, 0, 'partially parsed records remain outside the live archive');
+  f.edit({ channel: 'C', ts: '1', user: 'U', text: 'live' }, { channel: 'C', ts: '1', user: 'U', text: 'stored' });
+  assert.equal(f.plugin.entries.get('C:1').message.text, 'live');
+  f.pending.shift()!();
+  await restoring;
+  await f.plugin.writes;
+
+  const merged = f.plugin.entries.get('C:1');
+  assert.equal(merged.message.text, 'live');
+  assert.deepEqual(merged.edits, [
+    { oldText: 'original', newText: 'stored' },
+    { oldText: 'stored', newText: 'live' },
+  ]);
+  assert.equal(f.plugin.entryFor({ channel: 'C', ts: '1' }), merged);
+  assert.equal(f.plugin.entries.size, 65);
+  assert.equal(f.plugin.legacyEntries.size, 1);
+  assert.equal(f.plugin.legacyEntries.get('historical-key'), f.plugin.entries.get('historical-key'));
+  assert.equal(f.plugin.entryFor({ channel: 'D', ts: '2' }), f.plugin.entries.get('historical-key'));
+  assert.equal(JSON.parse(f.files.get('entry:C:1')!).message.text, 'live');
+  assert.equal(f.pending.length, 0);
+});
+
+test('scope abort during archive parsing prevents restore mutations and index updates', async (t) => {
+  const f = pausedRestoreFixture(t);
+  const existing = { channel: 'LIVE', ts: '99', at: Date.now() };
+  f.plugin.setEntry('active-legacy', existing);
+  let refreshes = 0;
+  t.mock.method(f.api.redux, 'refresh', () => refreshes++);
+  const restoring = f.plugin.restore();
+  await drain();
+  assert.equal(f.pending.length, 1);
+  f.controller.abort();
+  f.pending.shift()!();
+  await restoring;
+  await f.plugin.writes;
+
+  assert.deepEqual([...f.plugin.entries], [['active-legacy', existing]]);
+  assert.deepEqual([...f.plugin.legacyEntries], [['active-legacy', existing]]);
+  assert.equal(f.plugin.dirty.size, 0);
+  assert.equal(f.mutations(), 0);
+  assert.equal(refreshes, 0);
+  assert.equal(f.pending.length, 0);
+  assert.equal(f.plugin.restoreDismissals, null);
+});
+
+for (const action of ['hideEdits', 'acceptDelete', 'expire'] as const) {
+  test(`${action} during archive parsing stays dismissed after its deletion is flushed`, async (t) => {
+    const f = pausedRestoreFixture(t);
+    const restoring = f.plugin.restore();
+    await drain();
+    assert.equal(f.pending.length, 1);
+    f.edit({ channel: 'C', ts: '1', user: 'U', text: 'live' }, { channel: 'C', ts: '1', user: 'U', text: 'stored' });
+    if (action === 'acceptDelete') f.deletion({ channel: 'C', ts: '1', user: 'U', text: 'live' });
+    const live = f.plugin.entries.get('C:1');
+    if (action === 'expire') {
+      live.at = Date.now() - 31 * 24 * 60 * 60 * 1000;
+      assert.equal(f.plugin.cap(), true);
+    } else f.plugin[action](live);
+    f.plugin.flush();
+    await f.plugin.writes;
+    assert.equal(f.files.has('entry:C:1'), false);
+    f.pending.shift()!();
+    await restoring;
+    await f.plugin.writes;
+    assert.equal(f.plugin.entries.has('C:1'), false);
+    assert.equal(f.files.has('entry:C:1'), false);
+    assert.equal(f.plugin.restoreDismissals, null, 'dismissal tracking is released after the load');
+  });
+}
+
+test('hiding edits on a deleted message during parsing preserves the deletion without old edits', async (t) => {
+  const f = pausedRestoreFixture(t);
+  const restoring = f.plugin.restore();
+  await drain();
+  f.edit({ channel: 'C', ts: '1', user: 'U', text: 'live' }, { channel: 'C', ts: '1', user: 'U', text: 'stored' });
+  f.deletion({ channel: 'C', ts: '1', user: 'U', text: 'live' });
+  f.plugin.hideEdits(f.plugin.entries.get('C:1'));
+  f.plugin.flush();
+  await f.plugin.writes;
+  f.pending.shift()!();
+  await restoring;
+  await f.plugin.writes;
+  assert.equal(f.plugin.entries.get('C:1').deleted, true);
+  assert.equal(f.plugin.entries.get('C:1').edits, undefined);
+  assert.equal(JSON.parse(f.files.get('entry:C:1')!).edits, undefined);
+});
+
+test('new edits after a dismissal during parsing survive without resurrecting older history', async (t) => {
+  const f = pausedRestoreFixture(t);
+  const restoring = f.plugin.restore();
+  await drain();
+  f.edit({ channel: 'C', ts: '1', user: 'U', text: 'live' }, { channel: 'C', ts: '1', user: 'U', text: 'stored' });
+  f.plugin.hideEdits(f.plugin.entries.get('C:1'));
+  f.plugin.flush();
+  await f.plugin.writes;
+  f.edit({ channel: 'C', ts: '1', user: 'U', text: 'newer' }, { channel: 'C', ts: '1', user: 'U', text: 'live' });
+  f.pending.shift()!();
+  await restoring;
+  await f.plugin.writes;
+  const edits = [{ oldText: 'live', newText: 'newer' }];
+  assert.deepEqual(f.plugin.entries.get('C:1').edits, edits);
+  assert.deepEqual(JSON.parse(f.files.get('entry:C:1')!).edits, edits);
 });

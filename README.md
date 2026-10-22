@@ -32,7 +32,7 @@ Slick runs Slack's own `app.asar` inside its own Electron (with the handy BYOE a
 | ---------------------------- | ----------------------------------------- | ------------------------------------------- | ---------------------------------------- |
 | Actively updated             | **Yes**                                   | **Yes**                                     | No                                       |
 | Theme support                | **2 Built in themes + Monaco CSS editor** | CSS editor                                  | No                                       |
-| Plugins                      | **36**                                    | 33                                          | 8                                        |
+| Plugins                      | **39**                                    | 33                                          | 8                                        |
 | Desktop sign in with cookies | **Yes**                                   | No                                          | N/A                                      |
 | Message Logger               | **Deletions + Edit history**              | Out of scope                                | No                                       |
 | Auto updates                 | **Client and Slack update together**      | Slack version is pinned                     | Manual updating required                 |
@@ -87,9 +87,10 @@ The installer picks the build that matches your Slack install and sets everythin
 
 On x86_64, install [Slack](https://slack.com/downloads/linux) first. The ARM64 AppImage and Flatpak download their own Slack bundle on first launch.
 
-**Fedora** (x86_64), using [COPR](https://copr.fedorainfracloud.org/coprs/echolive/slick/):
+**Fedora** (x86_64), using [COPR](https://copr.fedorainfracloud.org/coprs/echolive/slick/). Install Slack's `.rpm` from [slack.com](https://slack.com/downloads/linux) first (Fedora's repos don't carry Slack):
 
 ```bash
+sudo dnf install ./slack-*.x86_64.rpm
 sudo dnf copr enable echolive/slick
 sudo dnf install slick
 ```
@@ -192,6 +193,10 @@ The extension reads the Slack client to customize its interface. Depending on en
 
 AccountSwitcher requests optional `cookies`, `browsingData` and `https://*.slack.com/*` access only when you enable session access in its account manager. It verifies sessions with Slack’s `auth.test` endpoint and never sends credentials to Slick servers. A switch pauses normal Slack tabs, replaces the profile’s Slack session cookies and clears cached client data, including unsent drafts. Saved accounts can be removed in the manager; disabling the plugin does not delete them. Private windows and Firefox containers are not switched.
 
-Optional external services: ClearURLs downloads JSON tracking-parameter rules from `raw.githubusercontent.com`; HCA Status sends Slack user IDs to `auth.hackclub.com` and reads verification/age-category results; Private Channel Mapper sends channel IDs or exact channel names to `flaron.halceon.dev` when its external-lookup settings are enabled. These services receive ordinary request metadata such as your IP address and follow their own privacy practices. Slack continues to handle your normal Slack traffic under its own policies. CSS you enter can also request resources you reference in it.
+InstalledApps requests optional `https://*.slack.com/*` access when you turn it on in the extension's Plugins tab. It uses that access only to read an app's `slack.com/marketplace` page with your Slack session, and keeps just the user IDs, names and channel IDs it shows.
+
+User plugins are opt-in and left out of the Firefox Add-ons version. The extension requests the optional `userScripts` permission only when you click **Allow user plugins** in its Plugins tab (Chromium also needs **Allow User Scripts** turned on in the extension's details). Plugin files you choose stay in the extension's local storage and run only on `app.slack.com`; Slick never downloads plugins or sends them anywhere. The Plugins tab lists every installed plugin and removes it along with its saved data.
+
+Optional external services: BetterGifs sends GIF search queries to `tenor-proxy.vercel.app` (Tenor) or `api.klipy.com` (KLIPY, with your own API key), and GIF images load from the provider’s media hosts; ClearURLs downloads JSON tracking-parameter rules from `raw.githubusercontent.com`; HCA Status sends Slack user IDs to `auth.hackclub.com` and reads verification/age-category results; Private Channel Mapper sends channel IDs or exact channel names to `flaron.halceon.dev` when its external-lookup settings are enabled. These services receive ordinary request metadata such as your IP address and follow their own privacy practices. Slack continues to handle your normal Slack traffic under its own policies. CSS you enter can also request resources you reference in it.
 
 For privacy questions, use the project's [issues page](https://github.com/3kh0/slick/issues); do not include private Slack messages, credentials or local browser-profile data in public reports.

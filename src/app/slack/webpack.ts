@@ -58,6 +58,20 @@ export function waitForExport(matcher: SimpleMatcher): Promise<any> {
   const existing = getExport(matcher);
   if (existing !== undefined) return Promise.resolve(existing);
 
+  return waitForFutureExport(matcher);
+}
+
+type ExportLookup<T> = { found: true; value: T } | { found: false; promise: Promise<T> };
+
+/** One scan, with a synchronous hit for callers that must render immediately. */
+export function getExportOrWait<T>(matcher: ExportMatcher<T>): ExportLookup<T>;
+export function getExportOrWait<T>(matcher: SimpleMatcher): ExportLookup<T>;
+export function getExportOrWait(matcher: SimpleMatcher): ExportLookup<any> {
+  const value = getExport(matcher);
+  return value !== undefined ? { found: true, value } : { found: false, promise: waitForFutureExport(matcher) };
+}
+
+function waitForFutureExport(matcher: SimpleMatcher): Promise<any> {
   return new Promise((resolve) => {
     const id = Symbol();
     pendingMatchers.set(id, {
@@ -311,27 +325,36 @@ export function getExport<T>(matcher: ExportMatcher<T>): T | undefined;
 export function getExport<T>(matcher: SimpleMatcher): T | undefined;
 export function getExport<T>(matcher: SimpleMatcher, all: true): T[];
 export function getExport(matcher: SimpleMatcher, all = false) {
-  const results = new Set<any>();
+  const results = all ? new Set<any>() : undefined;
 
   for (const exports of moduleRegistry.values()) {
-    const candidates = [exports];
+    // Most lookups need one result. Avoid a candidate array for every module
+    // and do not invoke namespace getters when the namespace itself matches.
+    let matched = false;
+    try {
+      matched = matcher(exports);
+    } catch {}
+    if (matched) {
+      if (!results) return exports;
+      results.add(exports);
+    }
+    // Primitive exports are values, not namespaces. Enumerating a string
+    // boxes it and offers every character as a spurious export candidate.
+    if (!isIndexable(exports)) continue;
     for (const key in exports) {
       if (!Object.hasOwn(exports, key)) continue;
+      let candidate: any;
       try {
-        candidates.push(exports[key]);
-      } catch {}
-    }
-    for (const candidate of candidates) {
-      try {
+        candidate = exports[key];
         if (!matcher(candidate)) continue;
       } catch {
         continue;
       }
-      if (!all) return candidate;
+      if (!results) return candidate;
       results.add(candidate);
     }
   }
-  return all ? [...results] : undefined;
+  return results ? [...results] : undefined;
 }
 
 export function getByProps<T>(props: string[]): T | undefined;

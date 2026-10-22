@@ -18,6 +18,7 @@ import {
   interceptAccountSignIn,
   accountNavigation,
 } from './pluginHost.js';
+import { watchHotUpdates } from './hot.js';
 import { refreshInstalledIcons } from './iconRefresh.js';
 import { readStoredSettings, watchSettings } from './settingsFile.js';
 import { applyPatches, setMenuHandlers } from './patch.js';
@@ -30,6 +31,7 @@ import { downloadLinuxArm64Slack } from './linuxArm64Slack.js';
 import { createCookieLogin } from './windows/cookieLogin.js';
 import { loginWithCookies } from './cookieLogin.js';
 import { openSettings } from './openSettings.js';
+import { configDir } from './paths.js';
 
 const cjsRequire = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -69,13 +71,12 @@ app.on = function (event, listener) {
   if (event === 'open-url') process.nextTick(replayPendingOpenUrls);
   return result;
 } as typeof app.on;
-app.on('second-instance', (_event, commandLine) => {
-  const url = commandLine.find((value) => typeof value === 'string' && /^slack:/i.test(value));
-  if (url) app.emit('open-url', { preventDefault() {} } as Electron.Event, url);
-  focusExistingWindow();
-});
+app.on('second-instance', focusExistingWindow);
 app.on('open-url', focusExistingWindow);
+// The lock lives in userData, which defaults to the installed app's even for an override profile.
+if (process.env.SLICK_HANDOFF_PROFILE) app.setPath('userData', configDir());
 if (!app.requestSingleInstanceLock()) {
+  console.error(`[slick] another Slick is already running with ${app.getPath('userData')}; exiting`);
   app.quit();
   app.exit(0);
 }
@@ -268,6 +269,7 @@ function startSlack(asar: string) {
 
   app.whenReady().then(async () => {
     setupSession([slickResourcesPath, __dirname]);
+    if (process.env.SLICK_HOT) watchHotUpdates(path.join(__dirname, 'hot'));
     void refreshInstalledIcons(slickResourcesPath, app.isPackaged);
     await readyMainPlugins();
     watchSettings((text, settings) => {

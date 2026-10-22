@@ -46,6 +46,7 @@ const LEGACY_STORAGE_KEY = 'log';
 const ENTRY_PREFIX = 'entry:';
 const RECENT_CAP = 400;
 const ROW_COMPONENTS = ['MessageWrapper', 'ThreadRootGeneric', 'ThreadReplyGeneric'] as const;
+const ANCHOR_EVENT_TYPES = new Set(['anchor', 'anchor_poll']);
 
 function channelOf(event: RtmEvent, msg?: SlackMessage): string {
   if (typeof event.channel === 'string' && event.channel) return event.channel;
@@ -110,9 +111,12 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
   static readonly liveSettings = ['deletedStyle', 'retentionDays', 'ignoreEditsFrom'];
 
   private readonly entries = new Map<string, LogEntry>();
+  private readonly legacyEntries = new Map<string, LogEntry>();
   private readonly recent = new Map<string, SlackMessage>();
   private readonly recentEvasion = new Set<string>();
   private readonly dirty = new Set<string>();
+  /** Dismissals must outlive a flush until the startup snapshot is merged. */
+  private restoreDismissals: Set<string> | null = null;
   private writes: Promise<void> = Promise.resolve();
   private persistTimer: ReturnType<typeof setTimeout> | null = null;
   private rowTimer: ReturnType<typeof setTimeout> | null = null;
@@ -174,42 +178,51 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
 
   /** One key per entry so a delete doesn't rewrite the whole log (the blob reached 881 KB). */
   private async restore() {
-    const started = performance.now();
-    // Kept apart from `entries`/`dirty` until merged: a stop() mid-load flushes
-    // `dirty`, and a dirty key missing from `entries` is deleted from disk.
-    const loaded: Loaded = { entries: new Map(), dirty: new Set() };
-    const stored = await this.api.storage.entries<LogEntry>(ENTRY_PREFIX);
-    for (const [key, entry] of stored) this.accept(loaded, key.slice(ENTRY_PREFIX.length), entry);
+    const dismissed = new Set<string>();
+    this.restoreDismissals = dismissed;
+    try {
+      const started = performance.now();
+      // Kept apart from `entries`/`dirty` until merged: a stop() mid-load flushes
+      // `dirty`, and a dirty key missing from `entries` is deleted from disk.
+      const loaded: Loaded = { entries: new Map(), dirty: new Set() };
+      const stored = await this.api.storage.entries<LogEntry>(ENTRY_PREFIX);
+      for (const [key, entry] of stored) this.accept(loaded, key.slice(ENTRY_PREFIX.length), entry);
 
-    const legacy = await this.api.storage.get<Record<string, LogEntry> | null>(LEGACY_STORAGE_KEY, null);
-    if (this.api.signal.aborted) return;
-    const hasLegacy = !!legacy && typeof legacy === 'object';
-    if (hasLegacy) {
-      let migrated = 0;
-      for (const [key, entry] of Object.entries(legacy)) {
-        // A per-entry copy is newer.
-        if (loaded.entries.has(key)) continue;
-        if (!this.accept(loaded, key, entry)) continue;
-        loaded.dirty.add(key);
-        migrated++;
+      const legacy = await this.api.storage.get<Record<string, LogEntry> | null>(LEGACY_STORAGE_KEY, null);
+      if (this.api.signal.aborted) return;
+      const hasLegacy = !!legacy && typeof legacy === 'object';
+      if (hasLegacy) {
+        let migrated = 0;
+        for (const [key, entry] of Object.entries(legacy)) {
+          // A per-entry copy is newer.
+          if (loaded.entries.has(key)) continue;
+          if (!this.accept(loaded, key, entry)) continue;
+          loaded.dirty.add(key);
+          migrated++;
+        }
+        this.log(`migrated ${migrated} entries out of the single-blob log`);
       }
-      this.log(`migrated ${migrated} entries out of the single-blob log`);
-    }
 
-    // Anything in `entries` already was recorded live while this was loading.
-    for (const [key, entry] of loaded.entries) {
-      const live = this.entries.get(key);
-      if (live || loaded.dirty.has(key)) this.dirty.add(key);
-      this.entries.set(key, live ? mergeEntry(entry, live) : entry);
+      // Anything in `entries` already was recorded live while this was loading.
+      for (const [key, entry] of loaded.entries) {
+        // A dismissal also rejects older edits if new live activity has since
+        // recreated the entry. Keep that live entry without merging the snapshot.
+        if (dismissed.has(key)) continue;
+        const live = this.entries.get(key);
+        if (live || loaded.dirty.has(key)) this.dirty.add(key);
+        this.setEntry(key, live ? mergeEntry(entry, live) : entry);
+      }
+      this.cap();
+      this.flush();
+      // Only once the migrated entries are written, so a crash can't lose them.
+      if (hasLegacy) this.writes = this.writes.then(() => this.api.storage.delete(LEGACY_STORAGE_KEY)).then(() => {});
+      this.api.redux.refresh();
+      await this.images?.restore(() => [...this.entries].filter(([, entry]) => entry.deleted).map(([key]) => key));
+      const ms = Math.round(performance.now() - started);
+      this.log(`logging deletes and edits (${this.entries.size} stored, loaded in ${ms}ms)`);
+    } finally {
+      this.restoreDismissals = null;
     }
-    this.cap();
-    this.flush();
-    // Only once the migrated entries are written, so a crash can't lose them.
-    if (hasLegacy) this.writes = this.writes.then(() => this.api.storage.delete(LEGACY_STORAGE_KEY)).then(() => {});
-    this.api.redux.refresh();
-    await this.images?.restore(() => [...this.entries].filter(([, entry]) => entry.deleted).map(([key]) => key));
-    const ms = Math.round(performance.now() - started);
-    this.log(`logging deletes and edits (${this.entries.size} stored, loaded in ${ms}ms)`);
   }
 
   private key(channel: string, ts: string) {
@@ -286,25 +299,27 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
     return typeof id === 'string' ? id : undefined;
   }
 
-  private skipSelf(user: string | undefined): boolean {
-    if (!this.config.ignoreSelf || !user) return false;
+  private isSelf(user: string | undefined): boolean {
     const me = this.currentUserId();
-    return !!me && me === user;
+    return !!user && !!me && me === user;
+  }
+
+  private skipSelf(user: string | undefined): boolean {
+    return !!this.config.ignoreSelf && this.isSelf(user);
   }
 
   private skipAnchor(msg: SlackMessage | undefined): boolean {
-    if (!msg) return false;
-    switch (this.config.ignoreAnchors) {
-      case 'lax':
-        return !!msg.app_id;
-      case 'strict':
-        return (msg.metadata as { event_type?: string } | undefined)?.event_type === 'anchor' && !!msg.app_id;
-      default:
-        return false;
-    }
+    const mode = this.config.ignoreAnchors;
+    if (!msg || mode === 'off') return false;
+    if (!(msg.app_id || msg.bot_profile?.app_id || this.api.messages.getMessageBotId(msg))) return false;
+    if (mode === 'lax') return true;
+    const eventType = (msg.metadata as { event_type?: string } | undefined)?.event_type;
+    return (
+      (!!eventType && ANCHOR_EVENT_TYPES.has(eventType)) || (Array.isArray(msg.pinned_to) && msg.pinned_to.length > 0)
+    );
   }
 
-  private skipEditsFrom(...messages: (SlackMessage | undefined)[]): boolean {
+  private skipIgnored(...messages: (SlackMessage | undefined)[]): boolean {
     const ignored = new Set(
       (this.config.ignoreEditsFrom ?? '')
         .split(',')
@@ -334,13 +349,14 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
     const user = userOf(original ?? previous, event);
     if (this.skipAnchor(original ?? previous)) return;
     if (this.skipSelf(user)) return;
+    if (this.skipIgnored(original, previous, event as SlackMessage)) return;
 
     const key = this.key(channel, ts);
     const existing = this.entries.get(key);
     const evaded = this.recentEvasion.has(key) || this.evaded(previous, original);
     if (existing?.deleted) {
       if (evaded && !existing.evaded) {
-        this.entries.set(key, { ...existing, evaded: true });
+        this.setEntry(key, { ...existing, evaded: true });
         this.dirty.add(key);
         this.persist();
         this.api.redux.refresh();
@@ -359,7 +375,7 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
       message: message ?? existing?.message,
       at: Date.now(),
     };
-    this.entries.set(key, entry);
+    this.setEntry(key, entry);
     this.images?.retain(key);
     if (original) this.captureImages(key, original);
     this.dirty.add(key);
@@ -378,8 +394,9 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
     const channel = channelOf(event, next ?? previous);
     const ts = tsOf(event, next ?? previous);
     if (!channel || !ts) return;
-    const original = this.original(event, channel, ts);
-    const user = userOf(next ?? original ?? previous, event);
+    const local = this.original(event, channel, ts);
+    const user = userOf(next ?? local ?? previous, event);
+    const original = this.isSelf(user) && hasContent(previous) ? previous : local;
     // Metadata-only events must not erase the locally observed body.
     if (next)
       this.remember({
@@ -388,7 +405,7 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
         ts,
       });
     if (this.skipSelf(user)) return;
-    if (this.skipEditsFrom(next, original, event as SlackMessage)) return;
+    if (this.skipIgnored(next, original, event as SlackMessage)) return;
     const oldText = messageText(original);
     const newText = messageText(next);
     const existing = this.entries.get(this.key(channel, ts));
@@ -405,7 +422,7 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
       edits.push({ oldText: oldText.slice(0, MAX_EDIT_TEXT), newText: newText.slice(0, MAX_EDIT_TEXT) });
     if (edits.length > MAX_EDITS_PER_MESSAGE) edits.splice(0, edits.length - MAX_EDITS_PER_MESSAGE);
 
-    this.entries.set(key, {
+    this.setEntry(key, {
       ...(existing ?? { channel, ts, at: Date.now() }),
       channel,
       ts,
@@ -422,7 +439,8 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
   }
 
   private forget(key: string) {
-    this.entries.delete(key);
+    this.restoreDismissals?.add(key);
+    this.deleteEntry(key);
     this.images?.forget(key);
     this.dirty.add(key);
   }
@@ -501,6 +519,19 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
     });
   }
 
+  private setEntry(key: string, entry: LogEntry) {
+    this.entries.set(key, entry);
+    // Older archives can contain noncanonical keys or entries without a
+    // channel. Keep their fallback separate from the normal keyed row path.
+    if (!entry.channel || key !== this.key(entry.channel, entry.ts)) this.legacyEntries.set(key, entry);
+    else this.legacyEntries.delete(key);
+  }
+
+  private deleteEntry(key: string) {
+    this.entries.delete(key);
+    this.legacyEntries.delete(key);
+  }
+
   private entryFor(msg?: SlackMessage, channelId?: string): LogEntry | undefined {
     const ts = typeof msg?.ts === 'string' ? msg.ts : undefined;
     if (!ts) return;
@@ -510,7 +541,8 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
       if (hit) return hit;
     }
     let found: LogEntry | undefined;
-    for (const entry of this.entries.values()) {
+    const candidates = channel ? this.legacyEntries : this.entries;
+    for (const entry of candidates.values()) {
       if (entry.ts !== ts) continue;
       if (channel && entry.channel && entry.channel !== channel) continue;
       if (found) return;
@@ -530,7 +562,6 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
       .slick-ml-edited-original-line { display: block; }
       .slick-ml-edited-original s { text-decoration: line-through; }
       .slick-ml-edited-marker { margin-left: 4px; font-size: .85em; opacity: .72; }
-      .slick-ml-evasion { display: block; margin-top: 2px; font-size: .75rem; opacity: .65; }
       .slick-ml-images { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0; }
       .slick-ml-image { display: block; max-width: 100%; width: fit-content; }
       .slick-ml-image img { display: block; max-width: min(360px, 100%); max-height: 300px; object-fit: contain; filter: grayscale(1); }
@@ -598,13 +629,6 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
           null,
           edit.edits.length ? this.editHistory(edit.edits) : null,
           React.createElement(Original, props),
-          edit.evaded
-            ? React.createElement(
-                'span',
-                { className: 'slick-ml-evasion' },
-                'this user is trying to evade the message logger',
-              )
-            : null,
         );
       });
     }
@@ -743,8 +767,9 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
     const key = this.key(entry.channel, entry.ts);
     const current = this.entries.get(key);
     if (!current) return;
-    if (current.deleted) this.entries.set(key, { ...current, edits: undefined });
-    else this.entries.delete(key);
+    this.restoreDismissals?.add(key);
+    if (current.deleted) this.setEntry(key, { ...current, edits: undefined });
+    else this.deleteEntry(key);
     this.dirty.add(key);
     this.persist();
     this.api.redux.refresh();

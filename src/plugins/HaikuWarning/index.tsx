@@ -2,6 +2,7 @@ import { SlickPlugin, type Delta } from '$slick';
 import { blocksToSlackText, dictionaryLookup, findHaiku } from './haiku.ts';
 import * as meta from './meta.ts';
 import dictionary from './syllable_counts.txt';
+import { dictionaryLoader } from './dictionary.ts';
 
 type SendArgs = { delta: Delta; channelId?: string; replyToTs?: string; viewContext?: string };
 type SendProps = {
@@ -28,8 +29,10 @@ export default class HaikuWarning extends SlickPlugin<typeof meta.settings> {
   private prompt: { close: () => void } | null = null;
   // Set while an approved send runs, so a wrapper further down the same call lets it through.
   private approved = false;
+  private readonly dictionary = dictionaryLoader(dictionary);
 
   start() {
+    this.api.signal.addEventListener('abort', () => this.stop(), { once: true });
     for (const name of ['MessagePaneInput', 'InputContainer'] as const) {
       this.api.patchComponent<SendProps>(name, (Original) => (props) => {
         const send = (args: SendArgs) => this.onSend(props, args);
@@ -44,13 +47,15 @@ export default class HaikuWarning extends SlickPlugin<typeof meta.settings> {
   }
 
   private async onSend(props: SendProps, args: SendArgs): Promise<unknown> {
+    if (this.api.signal?.aborted || this.api.isActive?.() === false) return props.prepareAndSendMessage(args);
     const channelId = args.channelId || props.channelId;
     if (this.approved || channelId === EXCLUDED_CHANNEL) return props.prepareAndSendMessage(args);
 
     const haiku = await this.findHaiku(args.delta);
+    if (this.api.signal?.aborted || this.api.isActive?.() === false) return props.prepareAndSendMessage(args);
     if (!haiku) return props.prepareAndSendMessage(args);
 
-    this.ask(haiku, () => this.sendAnyway(props, args));
+    if (!this.ask(haiku, () => this.sendAnyway(props, args))) return props.prepareAndSendMessage(args);
     // The composer clears itself before sending and puts the message back when
     // the send rejects, which is how Slack's own warning dialogs hold a send.
     throw new Error('HaikuWarning: waiting for confirmation');
@@ -77,12 +82,13 @@ export default class HaikuWarning extends SlickPlugin<typeof meta.settings> {
       ),
       onSubmit: () => {
         settle();
-        if (!this.api.signal.aborted) send();
+        if (!this.api.signal.aborted && this.api.isActive?.() !== false) send();
       },
       onCancel: settle,
       onClose: settle,
     });
     this.prompt = handle;
+    return handle !== null;
   }
 
   private sendAnyway(props: SendProps, args: SendArgs) {
@@ -109,7 +115,8 @@ export default class HaikuWarning extends SlickPlugin<typeof meta.settings> {
       const text = blocksToSlackText(blocks);
       // Ruby's String#length counts code points, not UTF-16 units.
       if ([...text].length >= MAX_LENGTH) return null;
-      return findHaiku(text, (word) => dictionaryLookup(dictionary, word));
+      const words = await this.dictionary();
+      return findHaiku(text, (word) => dictionaryLookup(words, word));
     } catch (error) {
       this.log('could not check message', error);
       return null;

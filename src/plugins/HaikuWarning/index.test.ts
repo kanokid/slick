@@ -117,3 +117,62 @@ test('reported quoted message produces the exact haiku Orpheus posted', async ()
     ['gt im complex. ah', 'that explains my confusion', 'when i was at best'],
   );
 });
+
+test('dictionary decoding is skipped for excluded or long messages and failures do not block sending', async () => {
+  let decodes = 0;
+  let sends = 0;
+  let failures = 0;
+  const plugin = new HaikuWarning(
+    {
+      blocks: { fromDelta: async (delta: any) => [{ type: 'text', text: delta.ops[0].insert }] },
+    },
+    {},
+  );
+  plugin.dictionary = async () => {
+    decodes++;
+    throw new Error('invalid dictionary');
+  };
+  plugin.log = () => failures++;
+  const props = { prepareAndSendMessage: async () => sends++ };
+  await plugin.onSend(props, { channelId: 'C09MATKQM8C', delta: { ops: [{ insert: 'hello' }] } });
+  await plugin.onSend(props, { delta: { ops: [{ insert: 'x'.repeat(300) }] } });
+  assert.equal(decodes, 0);
+  await plugin.onSend(props, { delta: { ops: [{ insert: 'hello' }] } });
+  assert.equal(decodes, 1);
+  assert.equal(failures, 1);
+  assert.equal(sends, 3);
+});
+
+test('deactivation during detection and unavailable modals never hold a send', async () => {
+  let active = true;
+  let release!: (value: string[]) => void;
+  let sends = 0;
+  let prompts = 0;
+  const controller = new AbortController();
+  const plugin = new HaikuWarning({ signal: controller.signal, isActive: () => active }, {});
+  plugin.findHaiku = () =>
+    new Promise((resolve) => {
+      release = resolve;
+    });
+  plugin.ask = () => {
+    prompts++;
+    return false;
+  };
+  const props = { prepareAndSendMessage: async () => sends++ };
+  const args = { delta: { ops: [{ insert: 'haiku' }] } };
+  const pending = plugin.onSend(props, args);
+  active = false;
+  release(['five', 'seven', 'five']);
+  await pending;
+  assert.equal(sends, 1);
+  assert.equal(prompts, 0);
+  active = true;
+  plugin.findHaiku = async () => ['five', 'seven', 'five'];
+  await plugin.onSend(props, args);
+  assert.equal(prompts, 1);
+  assert.equal(sends, 2);
+  controller.abort();
+  await plugin.onSend(props, args);
+  assert.equal(prompts, 1);
+  assert.equal(sends, 3);
+});

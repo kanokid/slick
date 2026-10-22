@@ -10,6 +10,8 @@ import type { ConfigStore } from './configStore.ts';
 import type { PluginManager } from './pluginManager.ts';
 import { patchComponent, reactReady } from './slack/react.tsx';
 import { parseThemeJson } from '../shared/themes.ts';
+import { COG_PATH } from '../shared/icons.ts';
+import { currentWorkspaceId, knownWorkspaces } from './workspaces.ts';
 
 let elements: Awaited<typeof elementsReady>;
 let warnedUnrecognisedTabs = false;
@@ -244,11 +246,22 @@ function SlickSettings({
         }
       >
         {plugins.map((info) => (
-          <PluginRow key={info.id} info={info} config={config} bridge={bridge} />
+          <PluginRow key={info.id} info={info} config={config} bridge={bridge} manager={manager} />
         ))}
         {!plugins.length && (
           <div style={{ borderTop: '1px solid rgba(127,127,127,.2)', padding: '14px 0' }}>
             <Hint>No plugins match “{query.trim()}”.</Hint>
+          </div>
+        )}
+        {manager.supportsUserPlugins ? (
+          <InstallPlugin manager={manager} />
+        ) : (
+          <div style={{ borderTop: '1px solid rgba(127,127,127,.2)', padding: '14px 0' }}>
+            <Hint>
+              {bridge.loader === 'extension'
+                ? 'Install plugin files from the Slick toolbar button (not in the Firefox Add-ons version).'
+                : 'Install a plugin’s .user.js file in your userscript manager.'}
+            </Hint>
           </div>
         )}
       </Section>
@@ -267,22 +280,62 @@ function CogIcon() {
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 20 20"
-      width="15"
-      height="15"
+      width="16"
+      height="16"
       aria-hidden="true"
       style={{ display: 'block' }}
     >
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M11.486 1.286a4 4 0 0 0-2.972 0 .75.75 0 0 0-.45.518l-.372 1.523-.004.018a.5.5 0 0 1-.758.314l-.016-.01-1.34-.813a.75.75 0 0 0-.685-.048 4 4 0 0 0-2.1 2.1.75.75 0 0 0 .047.685l.814 1.34.01.016a.5.5 0 0 1-.314.759l-.018.004-1.523.372a.75.75 0 0 0-.519.45 4 4 0 0 0 0 2.971.75.75 0 0 0 .519.45l1.523.373.018.004a.5.5 0 0 1 .314.758l-.01.016-.814 1.34a.75.75 0 0 0-.048.685 4 4 0 0 0 2.101 2.1.75.75 0 0 0 .685-.048l1.34-.813.016-.01a.5.5 0 0 1 .758.314l.004.018.372 1.523a.75.75 0 0 0 .45.518 4 4 0 0 0 2.972 0 .75.75 0 0 0 .45-.518l.372-1.523.004-.018a.5.5 0 0 1 .758-.314l.016.01 1.34.813a.75.75 0 0 0 .685.049 4 4 0 0 0 2.101-2.101.75.75 0 0 0-.048-.685l-.814-1.34-.01-.016a.5.5 0 0 1 .314-.758l.018-.004 1.523-.373a.75.75 0 0 0 .519-.45 4 4 0 0 0 0-2.97.75.75 0 0 0-.519-.45l-1.523-.373-.018-.004a.5.5 0 0 1-.314-.759l.01-.015.814-1.34a.75.75 0 0 0 .048-.685 4 4 0 0 0-2.101-2.101.75.75 0 0 0-.685.048l-1.34.814-.016.01a.5.5 0 0 1-.758-.315l-.004-.017-.372-1.524a.75.75 0 0 0-.45-.518M8 10a2 2 0 1 1 4 0 2 2 0 0 1-4 0m2-3.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7"
-      />
+      <path fill="currentColor" fillRule="evenodd" clipRule="evenodd" d={COG_PATH} />
     </svg>
   );
 }
 
-function PluginRow({ info, config, bridge }: { info: PluginInfo; config: ConfigStore; bridge: SlickBridge }) {
+function InstallPlugin({ manager }: { manager: PluginManager }) {
+  const picker = React.useRef<HTMLInputElement>(null);
+  const [status, setStatus] = React.useState('');
+  const [installing, setInstalling] = React.useState(false);
+  return (
+    <div style={{ borderTop: '1px solid rgba(127,127,127,.2)', padding: '14px 0' }}>
+      <input
+        ref={picker}
+        type="file"
+        accept=".js,text/javascript"
+        aria-label="Install plugin file"
+        hidden
+        onChange={async (event) => {
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = '';
+          if (!file) return;
+          setInstalling(true);
+          try {
+            setStatus(`Installed ${await manager.installUserPlugin(await file.text())}.`);
+          } catch (error) {
+            setStatus(error instanceof Error ? error.message : 'Could not install the plugin.');
+          } finally {
+            setInstalling(false);
+          }
+        }}
+      />
+      <elements.Button disabled={installing} onClick={() => picker.current?.click()}>
+        Install plugin…
+      </elements.Button>
+      <Hint>A .js file built with bun run build:plugin. It runs with the same access as Slick’s own plugins.</Hint>
+      <div role="status">{status}</div>
+    </div>
+  );
+}
+
+function PluginRow({
+  info,
+  config,
+  bridge,
+  manager,
+}: {
+  info: PluginInfo;
+  config: ConfigStore;
+  bridge: SlickBridge;
+  manager: PluginManager;
+}) {
   const [expanded, setExpanded] = React.useState(false);
   const values = config.settingsFor(info.id);
   const entries = Object.entries(info.settings);
@@ -307,6 +360,7 @@ function PluginRow({ info, config, bridge }: { info: PluginInfo; config: ConfigS
         />
         <label htmlFor={inputId} style={{ flex: '1 1 auto', cursor: 'pointer', margin: 0 }}>
           <span style={{ fontWeight: 700 }}>{info.name}</span>
+          {info.user && <span style={{ fontSize: '12px', opacity: 0.6 }}> · User plugin</span>}
           {info.description && (
             <span style={{ display: 'block', fontWeight: 400, opacity: 0.85 }}>{info.description}</span>
           )}
@@ -315,37 +369,49 @@ function PluginRow({ info, config, bridge }: { info: PluginInfo; config: ConfigS
             <span
               id={statusId}
               role={info.startError ? 'alert' : undefined}
-              style={{ display: 'block', fontSize: '12px', color: 'var(--sk_raspberry_red, #e01e5a)' }}
+              style={{
+                display: 'block',
+                fontSize: '12px',
+                color: info.startError ? 'var(--sk_raspberry_red, #e01e5a)' : undefined,
+              }}
             >
-              {info.startError
-                ? `Could not start: ${info.startError}. Turn this plugin off and on to retry.`
-                : 'Starting…'}
+              {!info.workspaceAllowed
+                ? 'Not enabled in this workspace'
+                : !config.globallyEnabled
+                  ? 'Slick is paused'
+                  : info.startError
+                    ? `Could not start: ${info.startError}. Turn this plugin off and on to retry.`
+                    : 'Starting…'}
             </span>
           )}
         </label>
-        {!!entries.length && (
-          <button
-            type="button"
-            className="c-button-unstyled"
-            aria-expanded={expanded}
-            aria-label={`Configure ${info.name}`}
-            title={`Configure ${info.name}`}
-            onClick={() => setExpanded((value) => !value)}
-            style={{
-              flex: '0 0 auto',
-              padding: '4px',
-              borderRadius: '4px',
-              cursor: 'pointer',
-              opacity: expanded ? 1 : 0.55,
-              color: 'currentColor',
-            }}
-          >
-            <CogIcon />
-          </button>
-        )}
+        <button
+          type="button"
+          className="c-button-unstyled"
+          aria-expanded={expanded}
+          aria-label={`Configure ${info.name}`}
+          title={`Configure ${info.name}`}
+          onClick={() => setExpanded((value) => !value)}
+          style={{
+            flex: '0 0 auto',
+            padding: '4px',
+            borderRadius: '4px',
+            cursor: 'pointer',
+            opacity: expanded ? 1 : 0.55,
+            color: 'currentColor',
+          }}
+        >
+          <CogIcon />
+        </button>
       </div>
       {expanded && (
         <div style={{ margin: '14px 0 0 30px' }}>
+          <WorkspaceSettings info={info} config={config} />
+          {info.user && manager.supportsUserPlugins && (
+            <elements.Button type="ghost" size="small" onClick={() => void manager.removeUserPlugin(info.id)}>
+              Remove plugin
+            </elements.Button>
+          )}
           {entries.map(([key, setting]) => (
             <SettingRow
               key={key}
@@ -364,6 +430,81 @@ function PluginRow({ info, config, bridge }: { info: PluginInfo; config: ConfigS
         </div>
       )}
     </div>
+  );
+}
+
+function WorkspaceSettings({ info, config }: { info: PluginInfo; config: ConfigStore }) {
+  const [saving, setSaving] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const selected = config.workspacesFor(info.id);
+  const current = currentWorkspaceId();
+  const workspaces = knownWorkspaces(selected ?? []);
+  const save = async (write: () => Promise<boolean>) => {
+    setSaving(true);
+    setError('');
+    try {
+      if (!(await write())) setError('Could not save workspace selection. Try again.');
+    } catch {
+      setError('Could not save workspace selection. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+  if (info.appWideReason)
+    return (
+      <div style={{ marginBottom: '16px' }}>
+        <Hint>All workspaces. {info.appWideReason}</Hint>
+      </div>
+    );
+  return (
+    <fieldset disabled={saving} style={{ border: 0, padding: 0, margin: '0 0 20px', minWidth: 0 }}>
+      <legend style={{ fontWeight: 700 }}>Workspaces</legend>
+      <label htmlFor={`slick-workspaces-${info.id}`} style={{ display: 'block' }}>
+        Run this plugin in
+      </label>
+      <select
+        id={`slick-workspaces-${info.id}`}
+        className="c-select_input"
+        style={{ ...SELECT_STYLE, maxWidth: '100%' }}
+        value={selected === null ? 'all' : 'selected'}
+        onChange={(event) => {
+          const next = event.currentTarget.value === 'all' ? null : current ? [current] : [];
+          void save(() => config.setPluginWorkspaces(info.id, next));
+        }}
+      >
+        <option value="all">All workspaces</option>
+        <option value="selected">Selected workspaces</option>
+      </select>
+      {selected !== null && (
+        <div style={{ marginTop: '10px' }}>
+          {workspaces.map(({ id, name }) => (
+            <label key={id} style={{ display: 'flex', alignItems: 'baseline', gap: '8px', margin: '8px 0' }}>
+              <input
+                type="checkbox"
+                className="c-input_checkbox"
+                checked={selected.includes(id)}
+                onChange={(event) => {
+                  const included = event.currentTarget.checked;
+                  void save(() => config.setPluginWorkspace(info.id, id, included));
+                }}
+              />
+              <span>
+                {name}
+                {id === current ? ' (current)' : ''}
+                <span style={{ display: 'block', fontSize: '12px', opacity: 0.7 }}>{id}</span>
+              </span>
+            </label>
+          ))}
+          <Hint>
+            {selected.length
+              ? 'Runs only in the selected workspaces. Changes apply immediately.'
+              : 'No workspaces selected. This plugin will not run anywhere.'}
+          </Hint>
+          <Hint>Open another workspace in Slack to make it available here.</Hint>
+        </div>
+      )}
+      {error && <div role="alert">{error}</div>}
+    </fieldset>
   );
 }
 
@@ -548,6 +689,11 @@ function SettingControl({
             Choose file…
           </elements.Button>
           <span style={{ overflowWrap: 'anywhere' }}>{fileLabel(value) || 'No file selected'}</span>
+          {!!value && (
+            <elements.Button type="ghost" size="small" aria-label={`Clear ${setting.label}`} onClick={() => save('')}>
+              Clear
+            </elements.Button>
+          )}
         </div>
       );
     case 'schedule':
@@ -884,7 +1030,7 @@ function Appearance({ config, bridge }: { config: ConfigStore; bridge: SlickBrid
       </p>
       {bridge.loader === 'extension' ? (
         // Slack's page may not open extension tabs; the toolbar popup owns the editor.
-        <div style={{ opacity: 0.85 }}>Edit custom CSS from the Slick button in the Firefox toolbar.</div>
+        <div style={{ opacity: 0.85 }}>Edit custom CSS from the Slick button in the browser toolbar.</div>
       ) : (
         <elements.Button onClick={() => void bridge.openCssEditor()}>Open CSS editor</elements.Button>
       )}

@@ -53,8 +53,10 @@ export default class ShowSendingBot extends SlickPlugin<typeof meta.settings> {
 
   private apps = this.api.Cache<string | null>('message_apps', 30 * 24 * 60 * 60 * 1000, 5000);
   private pendingApps = new Set<string>();
+  private inFlightApps = new Set<string>();
   private failedApps = new Set<string>();
   private appTimer: ReturnType<typeof setTimeout> | null = null;
+  private stopped = false;
   private readonly SenderContext = React.createContext<SlackMessage | undefined>(undefined);
   private readonly ThreadSenderContext = React.createContext<SlackMessage | undefined>(undefined);
 
@@ -68,8 +70,9 @@ export default class ShowSendingBot extends SlickPlugin<typeof meta.settings> {
   }
 
   private queueApp(key?: string) {
-    if (key) this.pendingApps.add(key);
-    if (this.appTimer || this.api.signal.aborted) return;
+    if (this.stopped || this.api.signal.aborted) return;
+    if (key && !this.inFlightApps.has(key)) this.pendingApps.add(key);
+    if (this.appTimer || !this.pendingApps.size) return;
     this.appTimer = setTimeout(() => void this.lookUpApps(), 50);
   }
 
@@ -95,9 +98,13 @@ export default class ShowSendingBot extends SlickPlugin<typeof meta.settings> {
 
   private async lookUpApps() {
     this.appTimer = null;
+    if (this.stopped || this.api.signal.aborted) return;
     const byChannel = this.takeApps();
     if (!byChannel.size) return;
     const keys = [...byChannel].flatMap(([channel, timestamps]) => timestamps.map((ts) => `${channel}:${ts}`));
+    // A batch leaves the queue before its response populates the cache. Keep
+    // repeated renders from sending those same messages in another batch.
+    for (const key of keys) this.inFlightApps.add(key);
     try {
       const response = await this.api.userAPI<{ messages?: Record<string, SlackMessage[]> }>(
         'messages.list',
@@ -119,8 +126,10 @@ export default class ShowSendingBot extends SlickPlugin<typeof meta.settings> {
       );
     } catch {
       for (const key of keys) this.failedApps.add(key);
+    } finally {
+      for (const key of keys) this.inFlightApps.delete(key);
     }
-    if (this.api.signal.aborted) return;
+    if (this.stopped || this.api.signal.aborted) return;
     this.api.redux.refresh();
     if (this.pendingApps.size) this.queueApp();
   }
@@ -153,6 +162,18 @@ export default class ShowSendingBot extends SlickPlugin<typeof meta.settings> {
     if (bot?.id) return { bot };
     return memberId ? { memberId } : undefined;
   }
+
+  // Subscribe only where a badge can appear, keeping sender updates inside
+  // the badge instead of rerendering the surrounding Slack component.
+  private readonly SenderBadge = ({ msg, size, corner }: { msg: SlackMessage; size: number; corner: string }) => {
+    const sender = this.useSender(msg);
+    return sender ? <this.Badge {...sender} size={size} corner={corner} /> : null;
+  };
+
+  private readonly ThreadBadge = ({ msg }: { msg: SlackMessage }) => {
+    const dense = this.api.redux.useReduxState((state) => state.userPrefs?.messages_theme === 'dense');
+    return dense ? <this.SenderBadge msg={msg} size={18} corner="inline" /> : null;
+  };
 
   private readonly Badge = ({
     bot,
@@ -253,7 +274,10 @@ export default class ShowSendingBot extends SlickPlugin<typeof meta.settings> {
 
     this.api.patchComponent<AvatarProps>('ConnectedBaseAvatar', (Original) => (props) => {
       const msg = React.useContext(this.SenderContext);
-      const drawn = msg && drawsSender(props.className) ? { ...msg, user: props.userId } : undefined;
+      // Most avatars are not message senders (sidebar, profiles, reactions and
+      // our badge itself). Keep them outside the subscribed badge component.
+      if (!msg || !drawsSender(props.className)) return <Original {...props} />;
+      const drawn = { ...msg, user: props.userId };
       return (
         <this.Badged msg={drawn} size={props.size}>
           <Original {...props} />
@@ -287,9 +311,8 @@ export default class ShowSendingBot extends SlickPlugin<typeof meta.settings> {
       },
       (Original) => (props) => {
         const msg = React.useContext(this.SenderContext);
-        const sender = this.useSender(msg);
         const slot = isCompactGutter(props.compact) ? 'compact' : isCompactGutter(props.light) ? 'light' : null;
-        if (!sender || !slot) return <Original {...props} />;
+        if (!msg || !slot) return <Original {...props} />;
         return (
           <Original
             {...props}
@@ -297,7 +320,7 @@ export default class ShowSendingBot extends SlickPlugin<typeof meta.settings> {
               [slot]: (
                 <>
                   {props[slot]}
-                  <this.Badge {...sender} size={18} corner="gutter" />
+                  <this.SenderBadge msg={msg} size={18} corner="gutter" />
                 </>
               ),
             }}
@@ -313,13 +336,10 @@ export default class ShowSendingBot extends SlickPlugin<typeof meta.settings> {
     ));
     this.api.patchComponent('MessageSender', (Original) => (props: object) => {
       const msg = React.useContext(this.ThreadSenderContext);
-      const dense = this.api.redux.useReduxState((state) => state.userPrefs?.messages_theme === 'dense');
-      const sender = this.useSender(msg);
-      if (!dense || !sender) return <Original {...props} />;
       return (
         <>
           <Original {...props} />
-          <this.Badge {...sender} size={18} corner="inline" />
+          {msg && <this.ThreadBadge msg={msg} />}
         </>
       );
     });
@@ -334,6 +354,10 @@ export default class ShowSendingBot extends SlickPlugin<typeof meta.settings> {
   }
 
   stop() {
+    this.stopped = true;
     if (this.appTimer) clearTimeout(this.appTimer);
+    this.appTimer = null;
+    this.pendingApps.clear();
+    this.inFlightApps.clear();
   }
 }

@@ -30,6 +30,10 @@ import { userAPI } from './api/userAPI.ts';
 import { addSettingsTab, type SettingsTab } from './api/settingsTabs.ts';
 
 import { createAPILoader } from './apiLoader.ts';
+import { createScope, type PluginScope } from './pluginScope.ts';
+import { adoptPlugins, evaluatePlugin } from './userPlugins.ts';
+import { appWideReason } from '../shared/pluginWorkspaces.ts';
+import { currentWorkspaceId, watchWorkspace } from './workspaces.ts';
 
 const loadAPIs = createAPILoader({
   redux: () => reduxReady,
@@ -49,6 +53,12 @@ const loadAPIs = createAPILoader({
   react: () => reactReady,
   onMessageSendDelta: (): Promise<ReturnType<typeof import('./api/messageSend.tsx').setupMessageSendDelta>> =>
     import('./api/messageSend.tsx').then((m) => m.setupMessageSendDelta(patchComponent)),
+  onMessageSendBlocks: (): Promise<ReturnType<typeof import('./api/messageSendBlocks.ts').setupMessageSendBlocks>> =>
+    Promise.all([import('./api/messageSendBlocks.ts'), reduxReady]).then(([m, redux]) =>
+      m.setupMessageSendBlocks(redux),
+    ),
+  addSendCheck: (): Promise<ReturnType<typeof import('./api/sendChecks.tsx').setupSendChecks>> =>
+    import('./api/sendChecks.tsx').then((m) => m.setupSendChecks(patchComponent)),
 });
 
 const PLUGIN_ID = /^[A-Za-z0-9_.-]{1,100}$/;
@@ -71,46 +81,6 @@ function withTimeout<T>(id: string, phase: string, operation: Promise<T>): Promi
       },
     );
   });
-}
-
-type PluginScope = {
-  signal: AbortSignal;
-  track(cleanup: () => void): () => void;
-  dispose(): void;
-};
-
-function createScope(): PluginScope {
-  let active = true;
-  const controller = new AbortController();
-  const cleanups: (() => void)[] = [];
-
-  return {
-    signal: controller.signal,
-    track(cleanup) {
-      let done = false;
-      const once = () => {
-        if (done) return;
-        done = true;
-        cleanup();
-      };
-      // Runs immediately after teardown, so a slow async registration cannot outlive the plugin.
-      if (active) cleanups.push(once);
-      else once();
-      return once;
-    },
-    dispose() {
-      if (!active) return;
-      active = false;
-      controller.abort();
-      for (let i = cleanups.length - 1; i >= 0; i--) {
-        try {
-          cleanups[i]();
-        } catch (error) {
-          console.error('[slick] error disposing plugin resource:', error);
-        }
-      }
-    },
-  };
 }
 
 async function createBaseAPI(bridge: SlickBridge, required: readonly PluginAPIName[]) {
@@ -163,6 +133,12 @@ async function createBaseAPI(bridge: SlickBridge, required: readonly PluginAPINa
     get onMessageSendDelta() {
       return integrations.onMessageSendDelta;
     },
+    get onMessageSendBlocks() {
+      return integrations.onMessageSendBlocks;
+    },
+    get addSendCheck() {
+      return integrations.addSendCheck;
+    },
     /** A reactive value a plugin's components can read with `.use()`. */
     Store,
     get react() {
@@ -193,10 +169,13 @@ function createScopedAPI(
       scope.track(fn(...args));
 
   const storage = new ScopedStorage(blob);
+  const workspaceId = currentWorkspaceId();
   let redux: BaseAPI['redux'] | undefined;
   let rtm: BaseAPI['rtm'] | undefined;
   let messages: BaseAPI['messages'] | undefined;
   let onMessageSendDelta: BaseAPI['onMessageSendDelta'] | undefined;
+  let onMessageSendBlocks: BaseAPI['onMessageSendBlocks'] | undefined;
+  let addSendCheck: BaseAPI['addSendCheck'] | undefined;
 
   return {
     getExport: base.getExport,
@@ -241,6 +220,8 @@ function createScopedAPI(
     },
     id,
     signal: scope.signal,
+    isActive: () =>
+      !scope.signal.aborted && config.isActive(id) && (!!appWideReason(id) || currentWorkspaceId() === workspaceId),
 
     patchComponent: tracked(base.patchComponent) as typeof base.patchComponent,
 
@@ -267,6 +248,14 @@ function createScopedAPI(
       return (onMessageSendDelta ??= tracked(base.onMessageSendDelta));
     },
 
+    get onMessageSendBlocks() {
+      return (onMessageSendBlocks ??= tracked(base.onMessageSendBlocks));
+    },
+
+    get addSendCheck() {
+      return (addSendCheck ??= tracked(base.addSendCheck));
+    },
+
     /** Notified for each of Slack's pop-out documents (slack/childWindows.ts). */
     onDocument: tracked(base.onDocument),
 
@@ -283,7 +272,8 @@ function createScopedAPI(
       scope.track(() => URL.revokeObjectURL(url));
       return url;
     },
-    Cache: <T>(name: string, ttlMs?: number, maxEntries?: number) => new Cache<T>(storage, name, ttlMs, maxEntries),
+    Cache: <T>(name: string, ttlMs?: number | ((value: T) => number), maxEntries?: number) =>
+      new Cache<T>(storage, name, ttlMs, maxEntries),
 
     /**
      * Persist one of this plugin's settings. The key must be in the schema and
@@ -309,6 +299,8 @@ type Entry = {
   settings: PluginSettings;
   running: boolean;
   startError: string | null;
+  workspaceId: string | null;
+  user: boolean;
 };
 
 export class PluginManager {
@@ -321,6 +313,10 @@ export class PluginManager {
     private config: ConfigStore,
   ) {
     this.config.onConfigChange(() => void this.reconcile());
+    watchWorkspace(() => {
+      void this.reconcile();
+      this.notifyStatus();
+    });
   }
 
   /** Serialize lifecycle work per plugin, so enable/disable cannot interleave. */
@@ -337,7 +333,7 @@ export class PluginManager {
     return result;
   }
 
-  register(PluginClass: SlickPluginConstructor): string | null {
+  private validId(PluginClass: SlickPluginConstructor): string | null {
     if (typeof PluginClass !== 'function' || !(PluginClass.prototype instanceof SlickPlugin)) {
       console.error('[slick] plugin does not extend SlickPlugin');
       return null;
@@ -348,6 +344,12 @@ export class PluginManager {
       console.error(`[slick] plugin has an invalid id: ${String(id)}`);
       return null;
     }
+    return id;
+  }
+
+  register(PluginClass: SlickPluginConstructor, user = false): string | null {
+    const id = this.validId(PluginClass);
+    if (!id) return null;
     if (this.plugins.has(id)) {
       console.error(`[slick] duplicate plugin id: ${id}`);
       return null;
@@ -361,8 +363,80 @@ export class PluginManager {
       settings: this.config.settingsFor(id),
       running: false,
       startError: null,
+      workspaceId: null,
+      user,
     });
     return id;
+  }
+
+  async replace(PluginClass: SlickPluginConstructor): Promise<void> {
+    const id = this.validId(PluginClass);
+    const entry = id ? this.plugins.get(id) : undefined;
+    if (!id || !entry) return;
+    await this.exclusive(id, async () => {
+      if (entry.instance) await this.stop(id, entry);
+      entry.PluginClass = PluginClass;
+      this.config.registerSchema(id, PluginClass.settings ?? {}, PluginClass.defaultEnabled === true);
+      entry.settings = this.config.settingsFor(id);
+      if (this.config.isActive(id)) await this.start(id, entry);
+      else this.notifyStatus();
+    });
+    console.log(`[slick] reloaded ${id}`);
+  }
+
+  get supportsUserPlugins(): boolean {
+    return __SLICK_LOADER__ === 'electron' && this.bridge.loader === 'electron';
+  }
+
+  private get userPlugins() {
+    return this.bridge.blobStore('user-plugins');
+  }
+
+  async loadUserPlugins(): Promise<void> {
+    if (!this.supportsUserPlugins) return;
+    for (const [key, code] of Object.entries(await this.userPlugins.readAll())) {
+      try {
+        const PluginClass = evaluatePlugin(code);
+        if (PluginClass.id !== key) throw new Error(`stored as ${key} but declares ${String(PluginClass.id)}`);
+        this.register(PluginClass, true);
+      } catch (error) {
+        console.error(`[slick] could not load user plugin ${key}:`, error);
+      }
+    }
+  }
+
+  /** Registers plugins that web user scripts hand to the page. */
+  adoptUserPlugins(): void {
+    let booted = false;
+    adoptPlugins((PluginClass) => {
+      if (this.register(PluginClass, true) && booted) void this.reconcile();
+    });
+    booted = true;
+  }
+
+  /** Installs or updates a user plugin and returns its name. */
+  async installUserPlugin(code: string): Promise<string> {
+    const PluginClass = evaluatePlugin(code);
+    const id = this.validId(PluginClass);
+    if (!id) throw new Error('That file is not a Slick plugin.');
+    const existing = this.plugins.get(id);
+    if (existing && !existing.user) throw new Error(`${id} is built into Slick.`);
+    if (!(await this.userPlugins.write(id, code))) throw new Error('Could not save the plugin.');
+    if (existing) await this.replace(PluginClass);
+    else if (this.register(PluginClass, true)) await this.reconcile();
+    this.notifyStatus();
+    return PluginClass.pluginName || id;
+  }
+
+  async removeUserPlugin(id: string): Promise<void> {
+    const entry = this.plugins.get(id);
+    if (!entry?.user) return;
+    await this.exclusive(id, async () => {
+      if (entry.instance) await this.stop(id, entry);
+      this.plugins.delete(id);
+    });
+    await Promise.all([this.userPlugins.delete(id), this.bridge.blobStore(`plugin:${id}`).clear()]);
+    this.notifyStatus();
   }
 
   onStatusChange(cb: () => void): () => void {
@@ -381,6 +455,12 @@ export class PluginManager {
   }
 
   async reconcile(): Promise<void> {
+    // Cancel resources immediately, even if an async lifecycle call is queued.
+    for (const [id, entry] of this.plugins) {
+      if (!this.config.isActive(id) || (!appWideReason(id) && entry.workspaceId !== currentWorkspaceId())) {
+        entry.scope?.dispose();
+      }
+    }
     await Promise.all(
       [...this.plugins.keys()].map((id) =>
         this.exclusive(id, () => this.reconcileOne(id)).catch((error) =>
@@ -399,6 +479,9 @@ export class PluginManager {
     const previous = entry.settings;
     entry.settings = next;
     const changed = changedKeys(previous, next);
+
+    if (entry.workspaceId !== currentWorkspaceId()) entry.startError = null;
+    if (entry.scope?.signal.aborted) await this.stop(id, entry);
 
     if (!wanted) {
       if (entry.instance) await this.stop(id, entry);
@@ -438,6 +521,8 @@ export class PluginManager {
   }
 
   private async start(id: string, entry: Entry): Promise<void> {
+    const workspaceId = currentWorkspaceId();
+    entry.workspaceId = workspaceId;
     entry.startError = null;
     entry.running = false;
     this.notifyStatus();
@@ -450,6 +535,7 @@ export class PluginManager {
       this.notifyStatus();
       return;
     }
+    if (!this.config.isActive(id) || workspaceId !== currentWorkspaceId()) return;
     const scope = createScope();
     const api = createScopedAPI(
       base,
@@ -473,9 +559,14 @@ export class PluginManager {
 
     entry.instance = instance;
     entry.scope = scope;
+    entry.workspaceId = workspaceId;
 
     try {
       await withTimeout(id, 'start', Promise.resolve(instance.start()));
+      if (scope.signal.aborted || !this.config.isActive(id) || workspaceId !== currentWorkspaceId()) {
+        await this.stop(id, entry);
+        return;
+      }
       entry.running = true;
       this.notifyStatus();
       console.log(`[slick] started ${id}`);
@@ -493,6 +584,7 @@ export class PluginManager {
     entry.instance = null;
     entry.scope = null;
     entry.running = false;
+    scope?.dispose();
 
     if (instance) {
       try {
@@ -501,8 +593,6 @@ export class PluginManager {
         console.error(`[slick] ${id} failed to stop cleanly:`, error);
       }
     }
-    // Always dispose, even if stop() threw.
-    scope?.dispose();
     this.notifyStatus();
     console.log(`[slick] stopped ${id}`);
   }
@@ -516,8 +606,12 @@ export class PluginManager {
       settings: entry.PluginClass.settings,
       relaunchSettings: entry.PluginClass.relaunchSettings,
       running: entry.running,
-      enabled: this.config.isActive(id),
+      enabled: this.config.settingsFor(id).enabled === true,
+      active: this.config.isActive(id),
+      workspaceAllowed: this.config.isAllowedInWorkspace(id),
+      appWideReason: appWideReason(id),
       startError: entry.startError,
+      user: entry.user,
     }));
   }
 }

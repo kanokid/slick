@@ -35,7 +35,7 @@ function* collect(rules: CSSRuleList): Generator<CSSStyleRule> {
 
 export type TransitionOverride = { stop(): void };
 
-export type RuleRewriter = { visit(rule: CSSStyleRule): string; flush(): void };
+export type RuleRewriter = { visit(rule: CSSStyleRule): string; flush(): void; discard?(): void };
 
 // Each batch gets its own key, so later batches add a sheet instead of
 // re-parsing earlier ones.
@@ -55,6 +55,7 @@ export function overrideTransitions(
 
   const scan = function* (): Generator<void> {
     const found = new Set<string>();
+    const visited = new Map<CSSStyleSheet, number>();
     for (const sheet of document.styleSheets) {
       const owner = sheet.ownerNode as HTMLElement | null;
       if (owner?.dataset?.slickStyle !== undefined) continue;
@@ -71,9 +72,12 @@ export function overrideTransitions(
         if (hasDuration(rule.style)) found.add(selector ?? rule.selectorText);
         yield;
       }
-      scanned.set(sheet, count);
+      visited.set(sheet, count);
     }
     rewriter?.flush();
+    // An interrupted scan emits nothing. Only cache completed scans so sheets
+    // visited before an interruption still get their transition overrides.
+    for (const [sheet, count] of visited) scanned.set(sheet, count);
 
     const fresh = [...found].filter((selector) => !known.has(selector));
     if (!fresh.length) return;
@@ -85,11 +89,13 @@ export function overrideTransitions(
   };
 
   const scheduleIdle = () => {
+    timer = undefined;
+    if (stopped || document.hidden) return;
     idle = requestIdleCallback(loop, { timeout: SETTLE_MS });
   };
   const loop = (deadline: IdleDeadline) => {
     idle = undefined;
-    if (stopped) return;
+    if (stopped || document.hidden) return;
     work ??= scan();
     let done = false;
     const start = performance.now();
@@ -114,23 +120,48 @@ export function overrideTransitions(
   };
   // Rewriting selectors rebuilds Slack's rule index; keep that out of first paint.
   const waitForWorkspace = () => {
-    if (stopped) return;
+    timer = undefined;
+    if (stopped || document.hidden) return;
     if (!document.querySelector(WORKSPACE)) {
       timer = setTimeout(waitForWorkspace, 250);
       return;
     }
     timer = setTimeout(() => {
+      timer = undefined;
+      if (stopped || document.hidden) return;
       idle = requestIdleCallback(loop, { timeout: FIRST_SCAN_MS });
     }, SETTLE_MS);
   };
+  const cancelPending = () => {
+    clearTimeout(timer);
+    timer = undefined;
+    if (idle !== undefined) cancelIdleCallback(idle);
+    idle = undefined;
+  };
+  const onVisibilityChange = () => {
+    cancelPending();
+    if (stopped) return;
+    if (document.hidden) {
+      // CSSRuleList is live: resuming its old iterator after hidden mutations
+      // can skip rules. Restart without applying an unfinished rewrite batch.
+      work = undefined;
+      rewriter?.discard?.();
+      return;
+    }
+    // Let the returning workspace settle before restarting idle work.
+    if (scans) timer = setTimeout(scheduleIdle, scans < 10 ? SETTLE_MS : RESCAN_MS);
+    else waitForWorkspace();
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
   waitForWorkspace();
 
   return {
     stop() {
       stopped = true;
-      clearTimeout(timer);
-      if (idle !== undefined) cancelIdleCallback(idle);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      cancelPending();
       work = undefined;
+      rewriter?.discard?.();
     },
   };
 }

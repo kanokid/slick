@@ -4,6 +4,7 @@ import type { GMApi } from './gm.ts';
 import { createUserscriptBridge, installUserscriptBridge, BYPASS, SAFE_MODE } from './bridge.ts';
 import { createBlobStore, CSS, SETTINGS, validSettings } from './storage.ts';
 import { gmFetch } from './network.ts';
+import { USERSCRIPT_PLUGINS } from './plugins.ts';
 
 function memoryGm() {
   const values = new Map<string, unknown>();
@@ -60,9 +61,11 @@ test('settings use acknowledged GM writes, reject malformed imports, and remove 
   const { gm, values, listeners } = memoryGm();
   const bridge = createUserscriptBridge(gm);
   const defaults = JSON.parse(await bridge.readSettings());
-  assert.equal(Object.keys(defaults.plugins).length, 32);
+  assert.deepEqual(Object.keys(defaults.plugins).toSorted(), [...USERSCRIPT_PLUGINS].toSorted());
   assert.ok(Object.values(defaults.plugins).every((p: any) => !p.enabled));
-  for (const id of ['AccountSwitcher', 'Click2Load', 'NoTrack']) assert.equal(defaults.plugins[id], undefined);
+  for (const id of ['AccountSwitcher', 'Click2Load']) assert.equal(defaults.plugins[id], undefined);
+  assert.deepEqual(defaults.plugins.NoTrack, { enabled: false });
+  assert.deepEqual(defaults.plugins.HuddleMuteDetector, { enabled: false });
   let notified = '';
   const stop = bridge.onSettingsChange((text) => {
     notified = text;
@@ -85,6 +88,40 @@ test('settings use acknowledged GM writes, reject malformed imports, and remove 
   assert.equal(bridge.onOpenSettings, undefined, 'settings belong in native Slack Preferences');
 });
 
+test('each bridge captures fresh boot settings while live reads continue to see changes', async () => {
+  const { gm, values } = memoryGm();
+  const enabled = '{"plugins":{"Snappy":{"enabled":true}}}';
+  const disabled = '{"enabled":false,"plugins":{"Snappy":{"enabled":false}}}';
+  values.set(SETTINGS, enabled);
+  const first = createUserscriptBridge(gm);
+  assert.equal(first.initialSettings, enabled);
+  values.set(SETTINGS, disabled);
+  assert.equal(first.initialSettings, enabled, 'a boot snapshot does not mutate during the session');
+  assert.equal(await first.readSettings(), disabled, 'normal reads must not use the boot snapshot');
+  assert.equal(createUserscriptBridge(gm).initialSettings, disabled, 'an external disable is read on the next boot');
+  const safe = createUserscriptBridge(gm, [], true);
+  assert.equal(safe.safeMode, true);
+  assert.equal(safe.initialSettings, disabled, 'safe mode preserves the stored preferences');
+});
+
+test('unavailable or invalid boot settings never become an enabled default snapshot', () => {
+  const { gm, values } = memoryGm();
+  for (const invalid of [null, false, {}, []]) {
+    values.set(SETTINGS, invalid);
+    assert.equal(createUserscriptBridge(gm).initialSettings, undefined);
+  }
+  for (const invalid of ['null', '[]', '{broken']) {
+    values.set(SETTINGS, invalid);
+    assert.equal(createUserscriptBridge(gm).initialSettings, invalid, 'strict boot policy must see the invalid text');
+  }
+  const originalGet = gm.get;
+  gm.get = (key, fallback) => {
+    if (key === SETTINGS) throw new Error('Storage unavailable');
+    return originalGet(key, fallback);
+  };
+  assert.equal(createUserscriptBridge(gm).initialSettings, undefined);
+});
+
 test('cross-origin networking uses GM without sending browser cookies and reports failures', async () => {
   const { gm, request } = memoryGm();
   const response = gmFetch(gm, 'https://example.org/blob', {
@@ -102,6 +139,10 @@ test('cross-origin networking uses GM without sending browser cookies and report
   await assert.rejects(failed, /timed out/);
   await assert.rejects(gmFetch(gm, 'file:///etc/passwd'), /Unsupported/);
   await assert.rejects(gmFetch(gm, 'https://example.org/', { body: new Blob(['x']) }), /text/);
+  void gmFetch(gm, 'https://slack.com/marketplace/A1', { credentials: 'include' });
+  assert.equal(request().anonymous, false, 'privileged halves can opt into cookies');
+  void createUserscriptBridge(gm).fetch('https://slack.com/marketplace/A1', { credentials: 'include' });
+  assert.equal(request().anonymous, true, 'renderer api.fetch never sends cookies');
 });
 
 test('recovery survives bypass, safe mode does not erase settings, and the bridge is claimed once', () => {
