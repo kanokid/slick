@@ -3,7 +3,7 @@
 
 import { type PluginSettings, resolveSettings, type SettingsSchema } from '../shared/settings.ts';
 import type { SlickBridge } from './bridge.ts';
-import { importedThemes, isThemeJson, type ThemeJson } from '../shared/themes.ts';
+import { RENAMED_THEMES, importedThemes, isThemeJson, type ThemeJson } from '../shared/themes.ts';
 import {
   appWideReason,
   workspaceAllowed,
@@ -19,12 +19,11 @@ export type StoredConfig = {
   importedThemes?: Record<string, ThemeJson>;
   plugins?: Record<string, Record<string, unknown>>;
   pluginWorkspaces?: PluginWorkspaces;
+  lastSeenBuild?: number;
+  whatsNewPopup?: boolean;
 };
 
 type SchemaEntry = { schema: SettingsSchema; defaultEnabled: boolean };
-
-// Themes that were replaced, so a saved pick keeps working.
-const RENAMED_THEMES: Record<string, string> = { ultraviolet: 'catppuccin-mocha' };
 
 export class ConfigStore {
   private stored: StoredConfig = {};
@@ -107,6 +106,15 @@ export class ConfigStore {
 
   get globallyEnabled(): boolean {
     return this.stored.enabled !== false;
+  }
+
+  get lastSeenBuild(): number | undefined {
+    const build = this.stored.lastSeenBuild;
+    return typeof build === 'number' && Number.isInteger(build) ? build : undefined;
+  }
+
+  get whatsNewPopup(): boolean {
+    return this.stored.whatsNewPopup !== false;
   }
 
   get theme(): string {
@@ -252,6 +260,12 @@ export class ConfigStore {
           included ? [...selected, workspaceId] : selected.filter((selectedId) => selectedId !== workspaceId),
         ),
       };
+    });
+  }
+
+  setWhatsNewPopup(enabled: boolean) {
+    return this.update((config) => {
+      config.whatsNewPopup = enabled;
     });
   }
 

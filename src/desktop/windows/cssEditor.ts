@@ -2,12 +2,13 @@ import path from 'node:path';
 import { BrowserWindow, ipcMain, nativeTheme, type WebContents } from 'electron';
 
 const CHANNEL = 'slick-custom-css';
-export const MONACO_VERSION = '0.57.0';
-export const CSS_EDITOR_URL = 'slick://editor/index.html';
+export const EDITOR_SCHEME = 'slick-editor';
+export const MONACO_VERSION = '0.58.0';
+export const CSS_EDITOR_URL = `${EDITOR_SCHEME}://editor/index.html`;
 export const MONACO_URL_PREFIX = `/monaco-${MONACO_VERSION}/vs/`;
 
 export function editorHtml(): string {
-  const baseUrl = `slick://editor${MONACO_URL_PREFIX.slice(0, -1)}`;
+  const baseUrl = `${EDITOR_SCHEME}://editor${MONACO_URL_PREFIX.slice(0, -1)}`;
   const base = JSON.stringify(baseUrl);
   return `<!doctype html>
 <html>
@@ -29,7 +30,7 @@ export function editorHtml(): string {
   </style>
 </head>
 <body>
-  <p id="help">Write raw CSS here. To load a JSON theme file, use Import theme JSON in Slick Preferences → Appearance.</p>
+  <p id="help">Write raw CSS here. To load a JSON theme file, use Import theme JSON in Slick Preferences &gt; Appearance.</p>
   <div id="editor"></div><div id="status" role="status" aria-live="polite"></div>
   <script src="${baseUrl}/loader.js"></script>
   <script>

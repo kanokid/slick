@@ -31,15 +31,15 @@ This builds a debug bundle, launches the project's Electron, and keeps a separat
 
 Slick has [HMR](https://webpack.js.org/concepts/hot-module-replacement/), so you can leave it running while you edit and have your changes applied instantly. It watches `src/` and `themes/` and picks the cheapest way to apply each save:
 
-| If you save...                                                                           | Slick will...                                                              |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| A file in `src/plugins/<Name>/` that only that plugin's renderer uses                    | Hot reload: the plugin is stopped and its new code started, no page reload |
-| Any other page code (`src/app`, `src/shared`, themes, a file another plugin imports)     | `slick.js` is rebuilt and Slack reloads                                    |
-| Main or preload code (`src/desktop`, a plugin's `main.ts` or `meta.ts`), or a new plugin | Everything is rebuilt and Electron restarts                                |
+| If you save...                                                                                                                                                             | Slick will...                                                              |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| A file in `src/plugins/<Name>/` that only that plugin's renderer uses                                                                                                      | Hot reload: the plugin is stopped and its new code started, no page reload |
+| Any other page code (`src/app`, `src/shared`, themes, a file another plugin imports)                                                                                       | `slick.js` is rebuilt and Slack reloads                                    |
+| Main or preload code (`src/desktop`, the early core: `src/app/early.ts` and what it imports, such as `src/app/slack/`), a plugin's `main.ts` or `meta.ts`, or a new plugin | Everything is rebuilt and Electron restarts                                |
 
 A failed build prints the esbuild error and leaves the app alone; fix it and save again. Hot reload only undoes what the old plugin registered through `this.api` (plus its own `stop()`), so anything a plugin's module does at the top level runs again in the new copy. HMR is not bulletproof and may have some edgecases, if you see a plugin not working as intended, give the app a reboot and it should be jazzy again!
 
-Open DevTools with **Slick → Toggle Developer Tools** or `Cmd+Option+I` / `Ctrl+Alt+I`. Renderer messages are prefixed with `[slick]`; main-process logs appear in the launching terminal. `--debug` keeps inline source maps and skips minification.
+Open DevTools with **Slick > Toggle Developer Tools** or `Cmd+Option+I` / `Ctrl+Alt+I`. Renderer messages are prefixed with `[slick]`; main-process logs appear in the launching terminal. `--debug` keeps inline source maps and skips minification.
 
 If you suspect a plugin broke startup, run in safe mode:
 
@@ -199,6 +199,14 @@ bun run build -- package
 Output goes to `dist/release`. The default architecture is your Node process's architecture; pass `--arch x64` or `--arch arm64` to select one explicitly. Build on the target OS. Packaging downloads Electron/tooling as needed and may need platform tools, Linux ARM64 also builds native replacements! Start with the ordinary dev loop unless packaging is what you're changing.
 
 The repo installers (`./install.sh`, `./install-linux.sh`, or `powershell -ExecutionPolicy Bypass -File install.ps1`) can build and install from a checkout, but they also replace the installed app and register its `slack://` handler. They're for installing your build, not the everyday edit/test loop.
+
+## Releasing
+
+Push a new `v<N>` tag from the commit to release. The Release workflow files its changelog entries, syncs and builds the Nix pins, and runs the checks before making a release commit and atomically advancing both `main` and the tag to it. It then starts packaging from that prepared tag, so every distribution and source archive contains the same changelog and pins. No maintenance PRs need merging afterward. If `main` advances during preparation, neither ref changes; request the release again from the latest `main`.
+
+The stage job needs a `RELEASE_PUSH_TOKEN` secret: a fine-grained token owned by a repository admin, limited to this repository with **Contents: read and write**. The owner must be allowed to bypass `main`'s PR requirement. The normal `GITHUB_TOKEN` still handles API calls and the packaging dispatch. Branch protection stays enabled; missing credentials or a rejected push stop before either ref changes. To recover a release made before main synchronization was enabled, dispatch Release with `sync_published_tag` set to its published tag. Recovery accepts only metadata changes, leaves the tag untouched, and does not package another release.
+
+The initial tag push is a release request. Fetch its final target with `git fetch origin tag v<N> --force` after preparation. Published releases are never retagged. To retry packaging, run Release on the prepared tag; to retry preparation, rerun the original tag-push workflow. Flatpak can still be dispatched separately by selecting a release tag under Run workflow.
 
 ## common bullshit
 

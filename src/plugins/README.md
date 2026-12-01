@@ -60,7 +60,7 @@ bun run typecheck
 bun run desktop:dev
 ```
 
-Sign in, open **Slick → Slick Settings…**, find **Plugins**, enable **Hello Slick**, and select some text. Change the color, then disable the plugin and check that the style disappears. No `stop()` needed here: Slick owns the stylesheet and removes it for you.
+Sign in, open **Slick > Slick Settings…**, find **Plugins**, enable **Hello Slick**, and select some text. Change the color, then disable the plugin and check that the style disappears. No `stop()` needed here: Slick owns the stylesheet and removes it for you.
 
 Discovery happens automatically, and new plugins ship to the browser extensions and the userscript by default. Run `bun run typecheck` once to add the new folder to `src/plugins/names.generated.ts`; tests and web builds fail until you do. Rebuild and reload your chosen target using the [browser instructions](../../DEVELOPMENT.md).
 
@@ -105,7 +105,7 @@ Slick discovers these integrations before calling `start()`. Accessing one you d
 
 | `requiredAPIs` entry  | What you get                                                                                                 |
 | --------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `redux`               | `api.redux`: store access, React selectors, state/slice/thunk patches, thunk dispatch.                       |
+| `redux`               | `api.redux`: store access, React selectors, state/slice/thunk patches, `thunkNames()`, thunk dispatch.       |
 | `rtm`                 | `api.rtm.on(type, listener)`: incoming events by type, subtype, or `'*'`.                                    |
 | `messages`            | `api.messages`: message lookup, modification, and local message injection.                                   |
 | `members`             | `api.members`: cached/async member lookup, `useMember`, current user ID, member transforms.                  |
@@ -113,7 +113,7 @@ Slick discovers these integrations before calling `start()`. Accessing one you d
 | `blocks`              | `api.blocks`: Quill Delta, Slack blocks, plain text, and Markdown conversion.                                |
 | `files`               | `api.files`: Slack file upload helper.                                                                       |
 | `elements`            | `api.elements`: discovered Slack UI components.                                                              |
-| `menu`                | `api.menu.Menu`: menu component.                                                                             |
+| `menu`                | `api.menu.Menu`: menu component; `addMessageActions(provider)` adds native message actions.                  |
 | `modal`               | `api.modal`: `openModal`, `confirm`, and `alert`.                                                            |
 | `react`               | `api.react`: Slack's React instance.                                                                         |
 | `onMessageSendDelta`  | `api.onMessageSendDelta(transform)`: synchronous outgoing-message and edit transform.                        |
@@ -134,7 +134,7 @@ Slick automatically removes registrations made through these scoped APIs:
 
 - `patchComponent`, `redux.patchState`, `redux.patchSlice`, `redux.patchThunk`.
 - `rtm.on`, `messages.injectMessages`, `onMessageSendDelta`, `onMessageSendBlocks`, `addSendCheck`.
-- `setStyle`, `onDocument`, `deferResizeWork`, `settings.addTab`, `main.on`.
+- `setStyle`, `onDocument`, `deferResizeWork`, `settings.addTab`, `settings.panel`, `main.on`, `menu.addMessageActions`.
 - Blob URLs created by `storedFileUrl`.
 
 Their registration methods return disposers when you need to remove something early. Stuff you create yourself is still your problem: timers, raw DOM listeners, observers, added elements, store subscriptions, and open UI. Clean those up in `stop()`, use React effect cleanup, or attach a DOM listener with `{ signal: this.api.signal }` where appropriate.
@@ -173,7 +173,7 @@ Supported types, defined in [`shared/settings.ts`](../shared/settings.ts):
 | `names`    | Map of Slack user IDs to names. See [Nicknames](Nicknames/meta.ts).                                               |
 | `schedule` | Rules with `days`, `start`, `end`, and `status`, plus `statuses` choices. See [OfficeHours](OfficeHours/meta.ts). |
 
-All settings have a `label` and can have a `description`. To save a value from your own UI, use `await this.api.settings.set('selectionColor', '#00aa88')`. Mutating `this.config` directly doesn't persist anything.
+All settings have a `label` and can have a `description`. Set `hidden: true` to leave one out of the generated rows when your own [panel](#custom-plugin-settings-and-message-actions) edits it. To save a value from your own UI, use `await this.api.settings.set('selectionColor', '#00aa88')`. Mutating `this.config` directly doesn't persist anything.
 
 By default, saving a setting restarts the plugin. For live updates to the selection-color example, add these members and move the CSS call into `applyStyle()`:
 
@@ -300,7 +300,7 @@ Testing plugins are quite important and this is the easiest way to share them wi
 bun run build:plugin src/plugins/YourPlugin # or any folder with an index.ts(x)
 ```
 
-This will pop out `dist/plugins/YourPlugin.js` and `dist/plugins/YourPlugin.user.js`. On desktop, install the `.js` from **Slick Settings > Plugins > Install plugin...**; in the browser extension, use **Install plugin file…** under the Slick toolbar button's Plugins tab (Chromium also needs **Allow User Scripts** turned on in the extension's details page; the Firefox Add-ons version can't run user plugins because AMO only allows user script managers to, so use the self-hosted xpi); with the userscript, install the `.user.js` in Violentmonkey next to Slick. If you try to install a newer file with the same `id`, it will just update it in place! **Remove plugin** under its cog uninstalls it and kerblams its data. The folder doesn't have to be in this repo since `$slick` resolves from anywhere.
+This will pop out `dist/plugins/YourPlugin.js` and `dist/plugins/YourPlugin.user.js`. On desktop, install the `.js` from **Slick Settings > Plugins > Install plugin...**, or paste its URL (https; GitHub file pages work) and press **Install from URL**: those plugins are re-downloaded shortly after startup and every few hours, and updated in place when the file changes (**Check for updates** does it now); in the browser extension, use **Install plugin file…** under the Slick toolbar button's Plugins tab (Chromium also needs **Allow User Scripts** turned on in the extension's details page; the Firefox Add-ons version can't run user plugins because AMO only allows user script managers to, so use the self-hosted xpi); with the userscript, install the `.user.js` in Violentmonkey next to Slick. If you try to install a newer file with the same `id`, it will just update it in place! **Remove plugin** under its cog uninstalls it and kerblams its data. The folder doesn't have to be in this repo since `$slick` resolves from anywhere.
 
 For the sake of security, user plugins are renderer-only and may only import `$slick` and their own files (plus packages, which get bundled!) Trying to access Slick's internals or shipping a `main.ts` will throw an error.
 
@@ -321,3 +321,9 @@ Before sending a patch:
 5. Run `bun run typecheck` and commit `src/plugins/names.generated.ts` if you added or renamed a plugin.
 
 Keep pure transforms in helper files with `node:test` tests; [ClearURLs](ClearURLs/clean.test.ts), [HumanCount](HumanCount/count.test.ts), and [NotShitMarkdown](NotShitMarkdown/markdown.test.ts) are good starting points. For renderer mocks, copy the approach in a nearby `index.test.ts`. Then actually use the thing for a bit. All green tests don't click buttons for you.
+
+### Custom plugin settings and message actions
+
+Use `api.settings.panel(() => <YourEditor />)` to show a custom editor on the plugin’s own settings page. The panel is removed when the plugin stops.
+
+Declare the `menu` API to register `api.menu.addMessageActions(({ channelId, ts }) => actions)`. Return actions with `id`, `name`, optional `icon`, and an `onSelect` callback. Return an empty list for messages without actions. Slick renders these as native menu items and closes the menu after selection; BetterMessageMenu can reorder, hide, or group them. Providers are disposed on stop. `api.menu.getMessageActions(context)` reads the active contributions for a custom menu renderer.

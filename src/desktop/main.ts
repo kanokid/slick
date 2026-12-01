@@ -19,10 +19,18 @@ import {
   accountNavigation,
 } from './pluginHost.js';
 import { watchHotUpdates } from './hot.js';
+import { applyAppIcon, applyWindowIcon, defaultAppIcon } from './appIcon.js';
 import { refreshInstalledIcons } from './iconRefresh.js';
 import { readStoredSettings, watchSettings } from './settingsFile.js';
 import { applyPatches, setMenuHandlers } from './patch.js';
-import { findSlackAsar, macSlackApp, slackElectronVersion, slackInstallKind, slackVersion } from './slackFinder.js';
+import {
+  findSlackAsar,
+  macSlackApp,
+  slackDownloadUrl,
+  slackElectronVersion,
+  slackInstallKind,
+  slackVersion,
+} from './slackFinder.js';
 import { privilegedSchemes, setupSession } from './session.js';
 import { createSlackUpdater } from './slackUpdater.js';
 import { createUpdater, RELEASES_URL } from './updater.js';
@@ -30,8 +38,12 @@ import { prepareLinuxArm64Natives, prepareWindowsNatives } from './windowsNative
 import { downloadLinuxArm64Slack } from './linuxArm64Slack.js';
 import { createCookieLogin } from './windows/cookieLogin.js';
 import { loginWithCookies } from './cookieLogin.js';
-import { openSettings } from './openSettings.js';
+import { allowMediaKeys } from './mediaKeys.js';
+import { focusClientWindow, openSettings } from './openSettings.js';
 import { configDir } from './paths.js';
+import { markCodeHealthy, readShell } from './codeBoot.ts';
+import { pruneCode } from './codePack.ts';
+import { clearStaleProfileLock } from './profileLock.ts';
 
 const cjsRequire = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -49,14 +61,7 @@ const replayPendingOpenUrls = () => {
     replayingOpenUrl = false;
   }
 };
-const focusExistingWindow = () => {
-  for (const window of BrowserWindow.getAllWindows()) {
-    if (window.isDestroyed()) continue;
-    if (window.isMinimized()) window.restore();
-    window.focus();
-    return;
-  }
-};
+const focusExistingWindow = () => void focusClientWindow(BrowserWindow.getAllWindows());
 const captureOpenUrl = (event: Electron.Event, url: string) => {
   event?.preventDefault?.();
   if (replayingOpenUrl) return;
@@ -75,6 +80,7 @@ app.on('second-instance', focusExistingWindow);
 app.on('open-url', focusExistingWindow);
 // The lock lives in userData, which defaults to the installed app's even for an override profile.
 if (process.env.SLICK_HANDOFF_PROFILE) app.setPath('userData', configDir());
+clearStaleProfileLock(app.getPath('userData'));
 if (!app.requestSingleInstanceLock()) {
   console.error(`[slick] another Slick is already running with ${app.getPath('userData')}; exiting`);
   app.quit();
@@ -88,6 +94,8 @@ protocol.registerSchemesAsPrivileged(privilegedSchemes());
 
 const version = typeof __SLICK_VERSION__ === 'string' ? __SLICK_VERSION__ : 'dev';
 const build = typeof __SLICK_BUILD__ === 'number' ? __SLICK_BUILD__ : 0;
+// Set by boot.ts when this main.js came from a code-only update.
+const codeBuild = Number(process.env.SLICK_CODE_BUILD) || 0;
 
 // Before findSlackAsar: this can replace the bundle it resolves. Uses the pinned
 // Slack, not always /Applications.
@@ -125,7 +133,7 @@ if (!slackAsar && process.platform === 'linux' && process.arch === 'arm64' && !p
         (process.platform === 'linux'
           ? process.arch === 'arm64'
             ? 'Slick downloads Slack automatically on arm64. Check SLICK_SLACK_RESOURCES if you set it, or restart Slick to retry.'
-            : 'Install the official Slack desktop app from https://slack.com/downloads/linux (or your distro’s Slack package), then open Slick again. Slick looks for Slack in /usr/lib/slack and /opt/Slack.'
+            : 'Install the official Slack desktop app from https://slack.com/downloads/linux (or your distro’s Slack package, Flatpak or Snap), then open Slick again. Slick looks in /usr/lib/slack, /opt/Slack and your Flatpak and Snap installs.'
           : 'Install Slack, then open Slick again.'),
       buttons: ['Quit'],
     });
@@ -149,8 +157,9 @@ function slackDiagnostics(asar: string, slackElectron = slackElectronVersion(asa
   const kind = {
     override: 'SLICK_SLACK_RESOURCES',
     pinned: 'pinned path',
-    store: 'Microsoft Store',
+    msix: 'MSIX',
     standalone: 'standalone',
+    flatpak: 'flatpak',
     snap: 'snap',
     '': '',
   }[slackInstallKind(asar)];
@@ -162,11 +171,6 @@ function slackDiagnostics(asar: string, slackElectron = slackElectronVersion(asa
   ].join('\n');
 }
 
-function slackDownloadUrl(asar: string): string {
-  if (slackInstallKind(asar) === 'store') return 'ms-windows-store://downloadsandupdates';
-  return `https://slack.com/downloads/${process.platform === 'darwin' ? 'mac' : process.platform === 'win32' ? 'windows' : 'linux'}`;
-}
-
 /**
  * Decided before Slack is required: a mismatched bundle can crash the process in
  * the native module loader first. The dialog only works after app-ready, so ask
@@ -175,8 +179,8 @@ function slackDownloadUrl(asar: string): string {
 function askLaunchAnyway(asar: string, slackElectron: string, mismatch: { ours: number; theirs: number }) {
   const slackIsOlder = mismatch.theirs < mismatch.ours;
   const advice = slackIsOlder
-    ? slackInstallKind(asar) === 'store'
-      ? 'Update Slack in the Microsoft Store, then open Slick again.'
+    ? slackInstallKind(asar) === 'msix'
+      ? 'Download and install the latest Slack MSIX from slack.com, or update it in the Microsoft Store if you installed it there. Then open Slick again.'
       : 'Update Slack to the latest version, then open Slick again.'
     : 'Update Slick, then open it again.';
   const diagnostics = slackDiagnostics(asar, slackElectron);
@@ -205,7 +209,7 @@ function askLaunchAnyway(asar: string, slackElectron: string, mismatch: { ours: 
         return;
       }
       if (choice === 1) {
-        void shell.openExternal(slackIsOlder ? slackDownloadUrl(asar) : RELEASES_URL).finally(() => app.exit(0));
+        void shell.openExternal(slackIsOlder ? slackDownloadUrl() : RELEASES_URL).finally(() => app.exit(0));
         return;
       }
       app.exit(1);
@@ -241,12 +245,14 @@ function startSlack(asar: string) {
   if (stored) updateSettings(stored);
   bootMainPlugins();
 
-  applyPatches(asar, path.join(__dirname, 'preload.js'), slickResourcesPath, windowCreated, interceptAccountSignIn);
+  // Packaged builds carry the icon in the bundle, exe or .desktop entry; a bare Electron binary shows Electron's.
+  if (!app.isPackaged) app.on('browser-window-created', (_event, window) => applyWindowIcon(window, defaultAppIcon()));
+  applyPatches(asar, slickResourcesPath, windowCreated, interceptAccountSignIn);
   setupBridge();
   setupPluginRpc();
 
   // patch.ts no-ops Slack's autoUpdater, so Slick updates both itself and Slack.
-  const updater = createUpdater({ version, build });
+  const updater = createUpdater({ version, build, resources: slickResourcesPath });
   setupUpdaterBridge(updater);
   const cookieLogin = createCookieLogin(path.join(__dirname, 'cookieLoginPreload.js'), (target, value) =>
     loginWithCookies(target, value, accountNavigation.navigate),
@@ -266,11 +272,25 @@ function startSlack(asar: string) {
   });
   updater.scheduleUpdateChecks();
   slackUpdater.scheduleChecks();
+  if (codeBuild) {
+    app.once('browser-window-created', (_event, win) => {
+      win.webContents.once('did-finish-load', () => markCodeHealthy(codeBuild));
+    });
+  }
 
   app.whenReady().then(async () => {
-    setupSession([slickResourcesPath, __dirname]);
+    setupSession(
+      codeBuild ? [__dirname, slickResourcesPath] : [slickResourcesPath, __dirname],
+      path.join(__dirname, 'preload.js'),
+    );
+    try {
+      pruneCode(readShell(slickResourcesPath));
+    } catch (error) {
+      console.error('[slick] could not clean up installed code:', error);
+    }
     if (process.env.SLICK_HOT) watchHotUpdates(path.join(__dirname, 'hot'));
     void refreshInstalledIcons(slickResourcesPath, app.isPackaged);
+    if (!app.isPackaged) applyAppIcon(defaultAppIcon());
     await readyMainPlugins();
     watchSettings((text, settings) => {
       updateSettings(settings);
@@ -287,6 +307,7 @@ function startSlack(asar: string) {
 
   try {
     cjsRequire(asar);
+    allowMediaKeys(app.commandLine);
   } catch (error) {
     console.error('[slick] failed to load Slack:', error);
     app.whenReady().then(() => {

@@ -1,8 +1,9 @@
-import type { SettingsSchema } from '../../shared/settings.ts';
+import type { PluginCategory, SettingsSchema } from '../../shared/settings.ts';
 
 export const id = 'BetterGifs';
 export const pluginName = 'Better GIFs';
 export const description = 'Enhances Slack’s GIF picker with a better search experience, favorites, and more.';
+export const category: PluginCategory = 'composer';
 export const defaultEnabled = false;
 
 export const settings = {
@@ -22,7 +23,7 @@ export const settings = {
     description: 'Tenor is the default. Giphy is Slack’s own picker. KLIPY needs your own API key (see below).',
     default: 'tenor',
     options: [
-      { value: 'tenor', label: 'Tenor Proxy' },
+      { value: 'tenor', label: 'Tenor' },
       { value: 'giphy', label: 'Giphy (Slack default)' },
       { value: 'klipy', label: 'KLIPY (needs API key)' },
     ],

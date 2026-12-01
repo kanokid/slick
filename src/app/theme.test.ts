@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { installTheme, themeToCss } from './theme.ts';
-import type { ConfigStore } from './configStore.ts';
-import { importedThemes, parseThemeJson } from '../shared/themes.ts';
+import { themeToCss } from './theme.ts';
+import { importedThemes, parseThemeJson, resolveThemeCss } from '../shared/themes.ts';
 import { readFileSync } from 'node:fs';
 
 const selector = ':root,html,body,.sk-client-theme--dark,.sk-client-theme--light';
@@ -64,6 +63,7 @@ test('theme imports reject malformed field shapes before CSS conversion', () => 
     { css: null },
     { css: {}, name: 42 },
     { vars: {}, description: false },
+    { vars: {}, mode: 'sepia' },
   ]) {
     assert.throws(() => parseThemeJson(JSON.stringify(value), 'invalid.json'), /Expected a Slick theme/);
   }
@@ -79,50 +79,22 @@ test('theme imports support filename fallback and ignore invalid saved entries',
   assert.deepEqual(importedThemes(null), {});
 });
 
-test('selected imported themes install, switch, and remove their stylesheet', () => {
-  const oldDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
-  const oldThemes = Object.getOwnPropertyDescriptor(globalThis, '__SLICK_THEMES__');
-  const styles = new Set<{ textContent: string }>();
-  Object.defineProperty(globalThis, 'document', {
-    configurable: true,
-    value: {
-      createElement: () => {
-        const style = { dataset: {}, textContent: '', remove: () => styles.delete(style) };
-        return style;
-      },
-      head: { appendChild: (style: { textContent: string }) => styles.add(style) },
-    },
-  });
-  Object.defineProperty(globalThis, '__SLICK_THEMES__', {
-    configurable: true,
-    value: { builtin: { css: 'body{color:blue}' } },
-  });
-  let apply!: () => void;
-  const config = {
-    theme: 'imported:latte',
-    importedThemes: { 'imported:latte': { vars: { '--accent': '#8839ef' } } },
-    onConfigChange: (listener: () => void) => {
-      apply = listener;
-      return () => {};
-    },
+test('resolveThemeCss handles built-in, renamed, imported, custom, and invalid themes', () => {
+  const builtin = {
+    'catppuccin-mocha': { mode: 'dark' as const, vars: { '--bg': '#1e1e2e' } },
+    nord: { css: 'body{background:#2e3440}' },
   };
-  try {
-    const stop = installTheme(config as unknown as ConfigStore);
-    assert.equal([...styles][0].textContent, themeToCss(config.importedThemes['imported:latte']));
-    config.theme = 'builtin';
-    apply();
-    assert.equal(styles.size, 1);
-    assert.equal([...styles][0].textContent, 'body{color:blue}');
-    config.theme = '';
-    apply();
-    assert.equal(styles.size, 0);
-    stop();
-  } finally {
-    config.theme = '';
-    apply?.();
-    if (oldDocument) Object.defineProperty(globalThis, 'document', oldDocument);
-    else Reflect.deleteProperty(globalThis, 'document');
-    if (oldThemes) Object.defineProperty(globalThis, '__SLICK_THEMES__', oldThemes);
-    else Reflect.deleteProperty(globalThis, '__SLICK_THEMES__');
-  }
+  assert.deepEqual(resolveThemeCss({ theme: 'ultraviolet' }, builtin), {
+    css: `${selector}{--bg:#1e1e2e !important}\n`,
+    mode: 'dark',
+  });
+  assert.deepEqual(resolveThemeCss({ theme: 'nord' }, builtin), { css: 'body{background:#2e3440}' });
+  assert.deepEqual(
+    resolveThemeCss({ theme: 'imported:custom', importedThemes: { 'imported:custom': { css: 'body{}' } } }, builtin),
+    { css: 'body{}' },
+  );
+  assert.equal(resolveThemeCss({ theme: 'custom' }, builtin), null);
+  assert.equal(resolveThemeCss({ theme: '' }, builtin), null);
+  assert.equal(resolveThemeCss({ theme: 'missing' }, builtin), null);
+  assert.equal(resolveThemeCss(null, builtin), null);
 });

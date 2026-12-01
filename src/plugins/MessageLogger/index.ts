@@ -3,12 +3,22 @@
 // patch.
 
 import { SlickPlugin, type ComponentType, type RtmEvent, type SlackMessage } from '$slick';
+import { diffWordsWithSpace } from 'diff';
 import * as meta from './meta.ts';
-import { MAX_EDIT_TEXT, MAX_EDITS_PER_MESSAGE, evictable, mergeEntry, normalize, trim } from './retention.ts';
+import {
+  MAX_EDIT_TEXT,
+  MAX_EDITS_PER_MESSAGE,
+  evictable,
+  mergeEntry,
+  normalize,
+  trim,
+  visibleEdits,
+  withEditsHidden,
+  type Edit,
+} from './retention.ts';
 import { ImageArchive, type SavedImage } from './images.ts';
 import { blocksText, hasEvasionPadding, messageText } from './content.ts';
-
-type StoredEdit = { oldText: string; newText: string };
+import { withLoggedReplies } from './threads.ts';
 
 type LogEntry = {
   channel: string;
@@ -17,7 +27,7 @@ type LogEntry = {
   deleted?: boolean;
   evaded?: boolean;
   message?: SlackMessage;
-  edits?: StoredEdit[];
+  edits?: Edit[];
   at: number;
 };
 
@@ -29,14 +39,6 @@ type RowProps = {
   channelId?: string;
   className?: string;
 };
-
-type ActionsMenuProps = {
-  channelId?: string;
-  ts?: string;
-  onTriggerClose?: (event?: unknown) => void;
-};
-
-type MenuProps = { children?: React.ReactNode };
 
 type ApiRequest = { method?: string; args?: { channel?: string; ts?: string } };
 type ApiThunk = (...args: unknown[]) => unknown;
@@ -102,13 +104,21 @@ function comparableText(message: SlackMessage, other: SlackMessage): string | un
 }
 
 export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
-  static readonly requiredAPIs = ['messages', 'react', 'redux', 'rtm'] as const;
+  static readonly requiredAPIs = ['messages', 'react', 'redux', 'rtm', 'menu'] as const;
   static readonly id = meta.id;
   static readonly pluginName = meta.pluginName;
   static readonly description = meta.description;
+  static readonly category = meta.category;
   static readonly defaultEnabled = meta.defaultEnabled;
   static readonly settings = meta.settings;
-  static readonly liveSettings = ['deletedStyle', 'retentionDays', 'ignoreEditsFrom'];
+  static readonly liveSettings = [
+    'deletedStyle',
+    'editDisplay',
+    'collapseEdits',
+    'retentionDays',
+    'ignoreEditsFrom',
+    'allowBotEditsFrom',
+  ];
 
   private readonly entries = new Map<string, LogEntry>();
   private readonly legacyEntries = new Map<string, LogEntry>();
@@ -117,23 +127,23 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
   private readonly dirty = new Set<string>();
   /** Dismissals must outlive a flush until the startup snapshot is merged. */
   private restoreDismissals: Set<string> | null = null;
+  private restoreEditToggles: Map<string, boolean> | null = null;
   private writes: Promise<void> = Promise.resolve();
   private persistTimer: ReturnType<typeof setTimeout> | null = null;
   private rowTimer: ReturnType<typeof setTimeout> | null = null;
   private seenRow = false;
   private images: ImageArchive | null = null;
+  private readonly expanded = new Set<string>();
 
   private readonly EditContext = React.createContext<{
+    id: string;
     ts: string;
-    edits: StoredEdit[];
+    edits: Edit[];
     blocks: boolean;
     evaded?: boolean;
   } | null>(null);
 
   private readonly ImageContext = React.createContext<SavedImage[]>([]);
-
-  /** `MessageActionsMenu` knows the message; the generic `Menu` that renders rows does not. */
-  private readonly MenuRowsContext = React.createContext<React.ReactNode[]>([]);
 
   start() {
     this.images = new ImageArchive(this.api.storage, this.api.signal, () => this.api.redux.refresh());
@@ -179,7 +189,9 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
   /** One key per entry so a delete doesn't rewrite the whole log (the blob reached 881 KB). */
   private async restore() {
     const dismissed = new Set<string>();
+    const toggled = new Map<string, boolean>();
     this.restoreDismissals = dismissed;
+    this.restoreEditToggles = toggled;
     try {
       const started = performance.now();
       // Kept apart from `entries`/`dirty` until merged: a stop() mid-load flushes
@@ -210,7 +222,9 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
         if (dismissed.has(key)) continue;
         const live = this.entries.get(key);
         if (live || loaded.dirty.has(key)) this.dirty.add(key);
-        this.setEntry(key, live ? mergeEntry(entry, live) : entry);
+        const merged = live ? mergeEntry(entry, live) : entry;
+        const hidden = toggled.get(key);
+        this.setEntry(key, hidden === undefined ? merged : { ...merged, edits: withEditsHidden(merged.edits, hidden) });
       }
       this.cap();
       this.flush();
@@ -222,6 +236,7 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
       this.log(`logging deletes and edits (${this.entries.size} stored, loaded in ${ms}ms)`);
     } finally {
       this.restoreDismissals = null;
+      this.restoreEditToggles = null;
     }
   }
 
@@ -320,23 +335,36 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
   }
 
   private skipIgnored(...messages: (SlackMessage | undefined)[]): boolean {
-    const ignored = new Set(
-      (this.config.ignoreEditsFrom ?? '')
+    const ignored = this.senderIds(this.config.ignoreEditsFrom);
+    if (!ignored.size) return false;
+    return messages.some((msg) => this.senderIdsIn(msg).some((id) => ignored.has(id)));
+  }
+
+  private senderIds(value: string | undefined): Set<string> {
+    return new Set(
+      (value ?? '')
         .split(',')
         .map((id: string) => id.trim())
         .filter(Boolean),
     );
-    if (!ignored.size) return false;
-    return messages.some((msg) =>
-      [
-        msg?.user,
-        msg?.app_id,
-        msg?.bot_id,
-        msg?.bot_profile?.app_id,
-        msg?.bot_profile?.user_id,
-        msg?.bot_profile?.id,
-      ].some((id) => !!id && ignored.has(id)),
-    );
+  }
+
+  private senderIdsIn(msg: SlackMessage | undefined): string[] {
+    return [
+      msg?.user,
+      msg?.app_id,
+      msg?.bot_id,
+      msg?.bot_profile?.app_id,
+      msg?.bot_profile?.user_id,
+      msg?.bot_profile?.id,
+    ].filter((id): id is string => !!id);
+  }
+
+  private skipBotEdit(...messages: (SlackMessage | undefined)[]): boolean {
+    if (!messages.some((msg) => !!(msg?.bot_id || msg?.bot_profile || msg?.app_id || msg?.display_as_bot)))
+      return false;
+    const allowed = this.senderIds(this.config.allowBotEditsFrom);
+    return !messages.some((msg) => this.senderIdsIn(msg).some((id) => allowed.has(id)));
   }
 
   private recordDelete(event: RtmEvent) {
@@ -406,6 +434,7 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
       });
     if (this.skipSelf(user)) return;
     if (this.skipIgnored(next, original, event as SlackMessage)) return;
+    if (this.skipBotEdit(next, original, previous)) return;
     const oldText = messageText(original);
     const newText = messageText(next);
     const existing = this.entries.get(this.key(channel, ts));
@@ -487,7 +516,7 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
       if (typeof entry.message.channel !== 'string' || typeof entry.message.ts !== 'string') continue;
       out.push(entry.message);
     }
-    return out;
+    return withLoggedReplies(out);
   }
 
   private loggedThread(channel?: string, threadTs?: string): SlackMessage[] {
@@ -499,7 +528,7 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
       if (!entry.deleted || !entry.message || entry.channel !== channel || entry.ts === threadTs) continue;
       if (entry.message.thread_ts === threadTs) replies.push(entry.message);
     }
-    return [parent.message, ...replies.toSorted((a, b) => String(a.ts).localeCompare(String(b.ts)))];
+    return withLoggedReplies([parent.message, ...replies.toSorted((a, b) => String(a.ts).localeCompare(String(b.ts)))]);
   }
 
   private patchReplies() {
@@ -561,7 +590,11 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
       .slick-ml-edited-original { display: block; padding: 4px 20px 0 0; opacity: .62; white-space: pre-wrap; word-break: break-word; }
       .slick-ml-edited-original-line { display: block; }
       .slick-ml-edited-original s { text-decoration: line-through; }
+      .slick-ml-edit-removed { color: #f27b9f; background: rgba(224, 30, 90, .25); text-decoration: line-through; }
+      .slick-ml-edit-added { color: #75d9a5; background: rgba(46, 160, 100, .25); }
       .slick-ml-edited-marker { margin-left: 4px; font-size: .85em; opacity: .72; }
+      button.slick-ml-edited-marker { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: .85em; cursor: pointer; }
+      button.slick-ml-edited-marker:hover, button.slick-ml-edited-marker:focus-visible { opacity: 1; text-decoration: underline; }
       .slick-ml-images { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0; }
       .slick-ml-image { display: block; max-width: 100%; width: fit-content; }
       .slick-ml-image img { display: block; max-width: min(360px, 100%); max-height: 300px; object-fit: contain; filter: grayscale(1); }
@@ -627,7 +660,7 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
         return React.createElement(
           React.Fragment,
           null,
-          edit.edits.length ? this.editHistory(edit.edits) : null,
+          edit.edits.length ? React.createElement(this.EditHistory, { id: edit.id, edits: edit.edits }) : null,
           React.createElement(Original, props),
         );
       });
@@ -651,9 +684,10 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
         this.remember({ ...(this.api.messages.getRawMessage(channel, msg.ts) ?? msg), channel, ts: msg.ts });
     }, [msg, props.channelId, entry?.deleted]);
     this.seenRow = true;
-    if (!entry?.deleted && !entry?.edits?.length && !entry?.evaded) return React.createElement(Original, props);
+    const edits = visibleEdits(entry?.edits);
+    if (!entry || (!entry.deleted && !edits.length && !entry.evaded)) return React.createElement(Original, props);
 
-    const classes = [props.className, entry.deleted && 'slick-ml-deleted', entry.edits?.length && 'slick-ml-edited']
+    const classes = [props.className, entry.deleted && 'slick-ml-deleted', edits.length && 'slick-ml-edited']
       .filter(Boolean)
       .join(' ');
 
@@ -687,13 +721,14 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
       { value: mapped },
       React.createElement('div', { className: classes || undefined }, React.createElement(Original, rowProps)),
     );
-    if ((!entry.edits?.length && !entry.evaded) || !msg?.ts) return row;
+    if ((!edits.length && !entry.evaded) || !msg?.ts) return row;
     return React.createElement(
       this.EditContext.Provider,
       {
         value: {
+          id: this.key(entry.channel, entry.ts),
           ts: msg.ts,
-          edits: entry.edits ?? [],
+          edits,
           blocks: Array.isArray(msg.blocks) && msg.blocks.length > 0,
           evaded: entry.evaded,
         },
@@ -702,74 +737,31 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
     );
   }
 
-  /**
-   * Slack builds the message menu from redux selectors, not a template prop, so
-   * the rows are appended as extra children of the menu body.
-   */
   private patchMenu() {
-    const React = this.api.react;
-
-    this.api.patchComponent<ActionsMenuProps>('MessageActionsMenu', (Original) => (props) => {
-      const version = this.api.redux.usePatchVersion();
-      const { channelId, ts, onTriggerClose } = props;
-      const rows = React.useMemo(() => {
-        const entry = channelId && ts ? this.entries.get(this.key(channelId, ts)) : undefined;
-        if (!entry) return [];
-        return [
-          entry.edits?.length
-            ? this.menuRow('slick_ml_hide_edits', 'Hide edit history', () => this.hideEdits(entry), onTriggerClose)
-            : null,
-          entry.deleted
-            ? this.menuRow('slick_ml_accept_delete', 'Accept deletion', () => this.acceptDelete(entry), onTriggerClose)
-            : null,
-        ].filter((row) => row !== null);
-      }, [channelId, ts, onTriggerClose, version]);
-
-      return React.createElement(this.MenuRowsContext.Provider, { value: rows }, React.createElement(Original, props));
-    });
-
-    this.api.patchComponent<MenuProps>('Menu', (Original) => (props) => {
-      const rows = React.useContext(this.MenuRowsContext);
-      if (!rows.length) return React.createElement(Original, props);
-      // Empty the context below so submenus (each its own `Menu`) don't get the rows.
-      return React.createElement(
-        this.MenuRowsContext.Provider,
-        { value: [] },
-        React.createElement(Original, props, props.children, rows),
-      );
+    this.api.menu.addMessageActions(({ channelId, ts }) => {
+      const entry = channelId && ts ? this.entries.get(this.key(channelId, ts)) : undefined;
+      if (!entry) return [];
+      const shown = visibleEdits(entry.edits).length;
+      return [
+        ...(shown
+          ? [{ id: 'slick_ml_hide_edits', name: 'Hide edit history', onSelect: () => this.hideEdits(entry, true) }]
+          : []),
+        ...(shown < (entry.edits?.length ?? 0)
+          ? [{ id: 'slick_ml_show_edits', name: 'Show edit history', onSelect: () => this.hideEdits(entry, false) }]
+          : []),
+        ...(entry.deleted
+          ? [{ id: 'slick_ml_accept_delete', name: 'Accept deletion', onSelect: () => this.acceptDelete(entry) }]
+          : []),
+      ];
     });
   }
 
-  /** Slack's `MenuItem` isn't addressable by name, so this mimics its markup; the classes are the contract. */
-  private menuRow(key: string, label: string, click: () => void, close?: (event?: unknown) => void) {
-    const React = this.api.react;
-    return React.createElement(
-      'div',
-      { key, className: 'c-menu_item__li', role: 'presentation' },
-      React.createElement(
-        'button',
-        {
-          type: 'button',
-          role: 'menuitem',
-          className: 'c-menu_item__button',
-          'data-qa': key,
-          onClick: () => {
-            click();
-            close?.();
-          },
-        },
-        React.createElement('div', { className: 'c-menu_item__label' }, label),
-      ),
-    );
-  }
-
-  private hideEdits(entry: LogEntry) {
+  private hideEdits(entry: LogEntry, hidden: boolean) {
     const key = this.key(entry.channel, entry.ts);
     const current = this.entries.get(key);
     if (!current) return;
-    this.restoreDismissals?.add(key);
-    if (current.deleted) this.setEntry(key, { ...current, edits: undefined });
-    else this.deleteEntry(key);
+    this.restoreEditToggles?.set(key, hidden);
+    this.setEntry(key, { ...current, edits: withEditsHidden(current.edits, hidden) });
     this.dirty.add(key);
     this.persist();
     this.api.redux.refresh();
@@ -781,18 +773,57 @@ export default class MessageLogger extends SlickPlugin<typeof meta.settings> {
     this.api.redux.refresh();
   }
 
-  private editHistory(edits: StoredEdit[]) {
+  private readonly EditHistory = ({ id, edits }: { id: string; edits: Edit[] }) => {
     const React = this.api.react;
+    const [expanded, setExpanded] = React.useState(() => this.expanded.has(id));
+    const toggle = (event: { stopPropagation(): void }) => {
+      event.stopPropagation();
+      if (expanded) this.expanded.delete(id);
+      else this.expanded.add(id);
+      setExpanded(!expanded);
+    };
+    const marker = (label: string, onClick?: typeof toggle) =>
+      React.createElement(
+        onClick ? 'button' : 'span',
+        onClick
+          ? { type: 'button', className: 'slick-ml-edited-marker', onClick, 'aria-expanded': expanded }
+          : { className: 'slick-ml-edited-marker' },
+        label,
+      );
+    const collapsible = this.config.collapseEdits && edits.length > 1;
+    const lines = collapsible && !expanded ? [{ oldText: edits[0]!.oldText, newText: edits.at(-1)!.newText }] : edits;
     return React.createElement(
       'span',
       { className: 'slick-ml-edited-original' },
-      edits.map((edit, index) =>
+      lines.map((edit, index) =>
         React.createElement(
           'span',
           { className: 'slick-ml-edited-original-line', key: index },
-          React.createElement('s', null, edit.oldText || '(empty message)'),
-          React.createElement('span', { className: 'slick-ml-edited-marker' }, '(edited)'),
+          this.editLine(edit),
+          collapsible && !expanded ? marker(`(${edits.length} edits)`, toggle) : marker('(edited)'),
+          collapsible && expanded && index === lines.length - 1 ? marker('(collapse)', toggle) : null,
         ),
+      ),
+    );
+  };
+
+  private editLine(edit: Pick<Edit, 'oldText' | 'newText'>) {
+    const React = this.api.react;
+    if (this.config.editDisplay === 'original')
+      return React.createElement('s', null, edit.oldText || '(empty message)');
+    return (
+      diffWordsWithSpace(edit.oldText, edit.newText, { maxEditLength: 500 }) ?? [
+        { value: edit.oldText, removed: true },
+        { value: edit.newText, added: true },
+      ]
+    ).map((part, i) =>
+      React.createElement(
+        'span',
+        {
+          key: i,
+          className: part.added ? 'slick-ml-edit-added' : part.removed ? 'slick-ml-edit-removed' : undefined,
+        },
+        part.value,
       ),
     );
   }

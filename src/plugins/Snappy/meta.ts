@@ -1,8 +1,9 @@
-import type { SettingsSchema } from '../../shared/settings.ts';
+import type { PluginCategory, SettingsSchema } from '../../shared/settings.ts';
 
 export const id = 'Snappy';
 export const pluginName = 'Snappy';
 export const description = 'Make Slack feel more responsive by disabling animations and other slow features';
+export const category: PluginCategory = 'app';
 export const defaultEnabled = true;
 
 export const settings = {
@@ -55,5 +56,3 @@ export const settings = {
 
 // A page extension cannot change the browser process or Slack's Crashpad.
 export const { ignoreGpuBlocklist: _gpu, disableCrashReporter: _crash, ...browserSettings } = settings;
-// Extensions cannot synchronously read preferences before Slack initializes.
-export const { optimizeStateTracking: _state, ...extensionSettings } = browserSettings;

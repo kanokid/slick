@@ -3,13 +3,29 @@
 // reach a plugin as the wrong type.
 import { record } from './objects.ts';
 
+export const PLUGIN_CATEGORIES = {
+  messages: 'Messages',
+  composer: 'Composer',
+  people: 'People',
+  channels: 'Channels',
+  sounds: 'Huddles & sounds',
+  privacy: 'Privacy',
+  appearance: 'Look & feel',
+  app: 'App',
+  hackclub: 'Hack Club Specialities',
+} as const;
+export type PluginCategory = keyof typeof PLUGIN_CATEGORIES;
+
 export type SettingType = 'boolean' | 'number' | 'text' | 'select' | 'color' | 'file' | 'names' | 'schedule';
 
 export type SelectOption = { value: string; label: string };
 
 export type ScheduleRule = { days: number[]; start: string; end: string; status: string };
 
-export type Setting =
+export type Setting = {
+  /** Left out of the generated rows, for a setting the plugin edits from its own panel. */
+  hidden?: boolean;
+} & (
   | { type: 'boolean'; label: string; description?: string; default: boolean; restartRequired?: boolean }
   | {
       type: 'number';
@@ -45,7 +61,8 @@ export type Setting =
       description?: string;
       default: ScheduleRule[];
       statuses: SelectOption[];
-    };
+    }
+);
 
 /** `enabled` is reserved: it is activation, not a setting, and is never declared. */
 export type SettingsSchema = Record<string, Setting>;
@@ -56,7 +73,7 @@ export type PluginSettings = Record<string, SettingValue> & { enabled: boolean }
 const MAX_TEXT = 4000;
 const MAX_NAMES = 2000;
 const MAX_RULES = 50;
-const USER_ID = /^[UW][A-Z0-9]{6,}$/;
+const NAME_ID = /^[UWA][A-Z0-9]{6,}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 function coerceNames(value: unknown, fallback: Record<string, string>): Record<string, string> {
@@ -66,7 +83,7 @@ function coerceNames(value: unknown, fallback: Record<string, string>): Record<s
   let count = 0;
   for (const [id, name] of Object.entries(value)) {
     if (count >= MAX_NAMES) break;
-    if (!USER_ID.test(id)) continue;
+    if (!NAME_ID.test(id)) continue;
     if (typeof name !== 'string' || !name || name.length > 100) continue;
     names[id] = name;
     count++;

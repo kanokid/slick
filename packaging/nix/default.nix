@@ -2,20 +2,19 @@
   lib,
   stdenvNoCC,
   bun,
-  nodejs,
+  nodejs_24,
   pkgs,
   # Must share Slack's Electron major; defaults to what nixpkgs' Slack bundles.
-  electron ? null,
+  electronPackage ? null,
   makeWrapper,
   src,
   slackPackage ? null,
 }:
 
 let
-  # Kept current by .github/workflows/nix.yml: build follows the latest GitHub
-  # release, nodeModulesHash follows bun.lock, electron follows nixpkgs' Slack.
+  # Release preparation and nix.yml sync the build, dependencies and Slack runtime.
   pins = lib.importJSON ./pins.json;
-  electron' = if electron != null then electron else pkgs."electron_${toString pins.electron}";
+  electron' = if electronPackage != null then electronPackage else pkgs."electron_${toString pins.electron}";
   build = toString pins.build;
   version = "2.0.${build}";
 
@@ -44,7 +43,7 @@ in
 stdenvNoCC.mkDerivation {
   pname = "slick";
   inherit version src;
-  nativeBuildInputs = [ nodejs makeWrapper ];
+  nativeBuildInputs = [ nodejs_24 makeWrapper ];
   dontConfigure = true;
 
   SLICK_BUILD = build;

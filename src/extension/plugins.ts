@@ -5,6 +5,7 @@ import { PLUGINS } from '../plugins/names.generated.ts';
 // privileged halves run in the background (see BACKGROUND_PLUGINS).
 export const WEB_EXCLUDED = [
   'QuietSpotify', // main.ts injects into cross-origin Spotify frames through Electron
+  'SlickMCP', // Local agent connections require the desktop process.
 ] as const;
 
 type WebPlugin = Exclude<(typeof PLUGINS)[number], (typeof WEB_EXCLUDED)[number]>;
@@ -19,6 +20,7 @@ export const BACKGROUND_PLUGINS = [
   'BetterGifs',
   'ClearURLs',
   'Click2Load',
+  'DeArrow',
   'HcaStatus',
   'InstalledApps',
   'NoTrack',
@@ -33,9 +35,12 @@ export const SLACK_ACCESS_PLUGINS = ['InstalledApps'] as const satisfies readonl
 export const RENDERER_ONLY_ON_WEB = [
   'AccountSwitcher',
   'AdminBackend',
+  'ChatTabs', // Native close-tab keyboard shortcuts are desktop-only.
+  'CustomAppIcon',
   'CustomFonts',
   'CustomSounds',
   'NoTrack',
+  'SelfCare',
   'ShutUpSlackbot',
   'Snappy',
   'StreamerMode',
