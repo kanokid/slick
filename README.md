@@ -2,6 +2,8 @@
 
 Standalone builds of Slick plugins, installable without waiting for a Slick release. Each plugin is a single file; Slick re-downloads plugins installed from a URL in the background and updates them when the file changes.
 
+This branch was previously named `locale-lock-plugin`. Plugin installs pointing at the old name stop updating, so if you installed a plugin before the rename, reinstall it from the URL below to keep receiving updates.
+
 ## UI Fixes
 
 General fixes for Slack's UI. The thread pane fix stops the channel header from stretching across the thread and cutting it off: the header stays over the channel only, and the thread pane gets the full window height like before, in pop-out windows too.
@@ -9,13 +11,13 @@ General fixes for Slack's UI. The thread pane fix stops the channel header from 
 **Desktop app** — in Slack, open **Preferences → Install plugins → From a URL** and paste:
 
 ```
-https://raw.githubusercontent.com/kanokid/slick/locale-lock-plugin/UIFixes.js
+https://raw.githubusercontent.com/kanokid/slick/plugins/UIFixes.js
 ```
 
 **Browser (userscript manager)** — install in Tampermonkey or Violentmonkey with this URL:
 
 ```
-https://raw.githubusercontent.com/kanokid/slick/locale-lock-plugin/UIFixes.user.js
+https://raw.githubusercontent.com/kanokid/slick/plugins/UIFixes.user.js
 ```
 
 ### Settings
@@ -31,13 +33,13 @@ Dates, times and numbers follow the language you picked in Slack, instead of the
 **Desktop app** — in Slack, open **Preferences → Install plugins → From a URL** and paste:
 
 ```
-https://raw.githubusercontent.com/kanokid/slick/locale-lock-plugin/LocaleLock.js
+https://raw.githubusercontent.com/kanokid/slick/plugins/LocaleLock.js
 ```
 
 **Browser (userscript manager)** — install in Tampermonkey or Violentmonkey with this URL:
 
 ```
-https://raw.githubusercontent.com/kanokid/slick/locale-lock-plugin/LocaleLock.user.js
+https://raw.githubusercontent.com/kanokid/slick/plugins/LocaleLock.user.js
 ```
 
 ### Settings
