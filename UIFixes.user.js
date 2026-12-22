@@ -42,7 +42,7 @@ var id = "UIFixes";
 var pluginName = "UI Fixes";
 var description = "General fixes for Slack's UI.";
 var category = "appearance";
-var defaultEnabled = true;
+var defaultEnabled = false;
 var settings = {
   fullHeightThreadPane: {
     type: "boolean",

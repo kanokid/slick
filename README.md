@@ -37,6 +37,8 @@ The source lives on the [`fix/betterhuddles-no-mic`](https://github.com/kanokid/
 
 General fixes for Slack's UI. The thread pane fix stops the channel header from stretching across the thread and cutting it off: the header stays over the channel only, and the thread pane gets the full window height like before, in pop-out windows too.
 
+The plugin installs off; turn it on in Slick's plugin settings after installing.
+
 **Desktop app** — in Slack, open **Preferences → Install plugins → From a URL** and paste:
 
 ```
@@ -51,7 +53,7 @@ https://raw.githubusercontent.com/kanokid/slick/plugins/UIFixes.user.js
 
 ### Settings
 
-- **Fix thread pane layout** — on by default. Turn it off if you prefer Slack's newer layout.
+- **Fix thread pane layout** — on as soon as the plugin is on. Turn it off if you prefer Slack's newer layout.
 
 The source lives on the [`feat/ui-fixes`](https://github.com/kanokid/slick/tree/feat/ui-fixes) branch, proposed upstream in [3kh0/slick#626](https://github.com/3kh0/slick/pull/626). If UI Fixes is ever built into Slick itself, remove the user-added copy so the built-in one takes over.
 
