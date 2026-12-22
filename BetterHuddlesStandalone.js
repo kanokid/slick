@@ -1,14 +1,4 @@
-// ==UserScript==
-// @name Slick: Better Huddles
-// @namespace slick-plugin/BetterHuddles
-// @description A lighter huddle client with its own window, optional in-page controls, and a direct Chime connection
-// @match https://app.slack.com/client
-// @match https://app.slack.com/client/*
-// @run-at document-start
-// @inject-into page
-// @grant none
-// @noframes
-// ==/UserScript==
+// slick-plugin {"id":"BetterHuddlesStandalone","name":"Better Huddles","description":"A lighter huddle client with its own window, optional in-page controls, and a direct Chime connection"}
 (globalThis.__slickPlugins ??= []).push((require) => {
 var module = { exports: {} }, exports = module.exports;
 var __create = Object.create;
@@ -47464,12 +47454,15 @@ var init_mediaSession = __esm({
   }
 });
 
-// index.tsx
-var index_exports = {};
-__export(index_exports, {
-  default: () => BetterHuddles
+// standalone.tsx
+var standalone_exports = {};
+__export(standalone_exports, {
+  default: () => BetterHuddlesStandalone
 });
-module.exports = __toCommonJS(index_exports);
+module.exports = __toCommonJS(standalone_exports);
+init_define_SLICK_CHANGELOG();
+
+// index.tsx
 init_define_SLICK_CHANGELOG();
 var import_slick = require("$slick");
 
@@ -51835,6 +51828,12 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
     };
   }
 };
+
+// standalone.tsx
+var BetterHuddlesStandalone = class extends BetterHuddles {
+  static id = "BetterHuddlesStandalone";
+  static category = void 0;
+};
 /*! Bundled license information:
 
 long/umd/index.js:
@@ -51861,4 +51860,4 @@ long/umd/index.js:
 return module.exports.default;
 });
 
-//# sourceURL=slick:///plugins/BetterHuddles.user.js
+//# sourceURL=slick:///plugins/standalone.js

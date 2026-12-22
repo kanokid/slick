@@ -14,13 +14,13 @@ A lighter huddle client with its own window, optional in-page controls, and a di
 **Desktop app** — in Slack, open **Preferences → Install plugins → From a URL** and paste:
 
 ```
-https://raw.githubusercontent.com/kanokid/slick/plugins/BetterHuddles.js
+https://raw.githubusercontent.com/kanokid/slick/plugins/BetterHuddlesStandalone.js
 ```
 
 **Browser (userscript manager)** — install in Tampermonkey or Violentmonkey with this URL:
 
 ```
-https://raw.githubusercontent.com/kanokid/slick/plugins/BetterHuddles.user.js
+https://raw.githubusercontent.com/kanokid/slick/plugins/BetterHuddlesStandalone.user.js
 ```
 
 ### Settings
@@ -28,7 +28,7 @@ https://raw.githubusercontent.com/kanokid/slick/plugins/BetterHuddles.user.js
 - **Hide non-video participants** — off by default. Hides camera-off participants except people with raised hands and screen shares.
 - **Show talking participants** — on by default. Keeps anyone who is talking visible while non-video participants are hidden.
 
-The source lives on the [`fix/betterhuddles-no-mic`](https://github.com/kanokid/slick/tree/fix/betterhuddles-no-mic) branch, proposed upstream in [3kh0/slick#633](https://github.com/3kh0/slick/pull/633). Better Huddles is built into Slick itself, so a stock Slick build refuses to install a user copy with the same plugin id; these standalone files are for builds where the built-in copy is removed, or for testing the changes before they land upstream.
+The source lives on the [`fix/betterhuddles-no-mic`](https://github.com/kanokid/slick/tree/fix/betterhuddles-no-mic) branch, proposed upstream in [3kh0/slick#633](https://github.com/3kh0/slick/pull/633). Better Huddles is built into Slick itself, so this standalone build uses the plugin id `BetterHuddlesStandalone` and appears under **User plugins** in Preferences. Turn off the built-in **Better Huddles** while using it so the two don't both patch Slack's huddle flow.
 
 ## UI Fixes
 
