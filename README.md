@@ -6,10 +6,12 @@ This branch was previously named `locale-lock-plugin`. Plugin installs pointing 
 
 ## Better Huddles
 
-A lighter huddle client with its own window, optional in-page controls, and a direct Chime connection. This build includes two changes proposed upstream in [3kh0/slick#633](https://github.com/3kh0/slick/pull/633):
+A lighter huddle client with its own window, optional in-page controls, and a direct Chime connection. This build includes four changes from the [`fix/betterhuddles-no-mic`](https://github.com/kanokid/slick/tree/fix/betterhuddles-no-mic) branch, proposed upstream in [3kh0/slick#633](https://github.com/3kh0/slick/pull/633):
 
 - Joining a huddle without a microphone no longer fails. You join listening-only with the mic button greyed out, and a microphone plugged in during the call starts muted until you press the mic button.
+- A microphone plugged in mid-call keeps working after you unmute, without rejoining the huddle.
 - **Show talking participants** keeps camera-off participants visible while they are talking when **Hide non-video participants** is on. It is on by default.
+- **Keep talking participants for (seconds)** holds a talking participant's tile a few seconds after they stop (5 by default, 0 hides it immediately), so tiles don't flash between words.
 
 **Desktop app** — in Slack, open **Preferences → Install plugins → From a URL** and paste:
 
@@ -27,6 +29,7 @@ https://raw.githubusercontent.com/kanokid/slick/plugins/BetterHuddlesStandalone.
 
 - **Hide non-video participants** — off by default. Hides camera-off participants except people with raised hands and screen shares.
 - **Show talking participants** — on by default. Keeps anyone who is talking visible while non-video participants are hidden.
+- **Keep talking participants for (seconds)** — 5 by default. How long a talking participant's tile stays visible after they stop talking.
 
 The source lives on the [`fix/betterhuddles-no-mic`](https://github.com/kanokid/slick/tree/fix/betterhuddles-no-mic) branch, proposed upstream in [3kh0/slick#633](https://github.com/3kh0/slick/pull/633). Better Huddles is built into Slick itself, so this standalone build uses the plugin id `BetterHuddlesStandalone` and appears under **User plugins** in Preferences. Turn off the built-in **Better Huddles** while using it so the two don't both patch Slack's huddle flow.
 

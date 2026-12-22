@@ -46857,7 +46857,6 @@ function createAudioDeviceControls(audioVideo, output, isStopped, options = {}) 
         for (const track of stream.getTracks()) track.stop();
         return;
       }
-      if (audioVideo.realtimeIsLocalAudioMuted()) for (const track of stream.getAudioTracks()) track.enabled = false;
       const device = useVoiceFocus ? await suppressor.wrap(stream) ?? stream : stream;
       if (isStopped()) {
         for (const track of stream.getTracks()) track.stop();
@@ -48086,6 +48085,15 @@ var settings = {
     label: "Show talking participants",
     description: "When non-video participants are hidden, keep anyone who is talking visible.",
     default: true
+  },
+  talkHold: {
+    type: "number",
+    label: "Keep talking participants for (seconds)",
+    description: "How long someone stays visible after they stop talking, so their tile does not flash between words. 0 hides them as soon as they stop.",
+    default: 5,
+    min: 0,
+    max: 60,
+    when: { setting: "showTalking", is: true }
   },
   compactControls: {
     type: "boolean",
@@ -49732,12 +49740,22 @@ function AudioSettings({ onControlError }) {
 
 // ui/SettingsPanel.tsx
 function SettingsPanel({ hidden, onClose, onControlError }) {
-  const { useParticipantSide, setParticipantSide, useHideNonVideo, setHideNonVideo, useShowTalking, setShowTalking } = useHuddleUi();
+  const {
+    useParticipantSide,
+    setParticipantSide,
+    useHideNonVideo,
+    setHideNonVideo,
+    useShowTalking,
+    setShowTalking,
+    useTalkHold,
+    setTalkHold
+  } = useHuddleUi();
   const { useToolbar, setToolbarOption } = useHuddleUi();
   const { compactControls, autoHideControls, pinned } = useToolbar();
   const participantSide = useParticipantSide();
   const hideNonVideo = useHideNonVideo();
   const showTalking = useShowTalking();
+  const talkHold = useTalkHold();
   return /* @__PURE__ */ React.createElement(
     "aside",
     {
@@ -49776,6 +49794,17 @@ function SettingsPanel({ hidden, onClose, onControlError }) {
         onChange: (event) => setShowTalking(event.currentTarget.checked)
       }
     ), " ", "Show talking participants"), /* @__PURE__ */ React.createElement("span", { className: "sbh-hint" }, "Camera-off participants stay visible while they talk.")),
+    hideNonVideo && showTalking && /* @__PURE__ */ React.createElement("label", { className: "sbh-settings-section" }, /* @__PURE__ */ React.createElement("span", null, "Keep talking participants for (seconds)"), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        className: "sbh-select",
+        type: "number",
+        min: 0,
+        max: 60,
+        value: talkHold,
+        onChange: (event) => setTalkHold(Number(event.currentTarget.value))
+      }
+    ), /* @__PURE__ */ React.createElement("span", { className: "sbh-hint" }, "How long someone stays visible after they stop talking. 0 hides them immediately.")),
     /* @__PURE__ */ React.createElement("label", { className: "sbh-settings-section" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement(
       "input",
       {
@@ -49830,6 +49859,12 @@ function buildStageEntries(tiles, participantIds, localUserId, options = {}) {
   return [...shares, ...visibleParticipants, ...unmatched];
 }
 var PARTICIPANT_ASPECT_RATIO = 1;
+function heldSpeaking(speaking, lastSpoken, now, holdMs) {
+  if (holdMs <= 0) return speaking;
+  const held = new Set(speaking);
+  for (const [userId, at] of lastSpoken) if (now - at < holdMs) held.add(userId);
+  return held;
+}
 function stripTileSize(ratios, length, limit, gap) {
   if (!ratios.length) return limit;
   const available = length - (ratios.length - 1) * gap;
@@ -50086,14 +50121,37 @@ function useElementSize(ref) {
   return size;
 }
 function Stage({ onControlError, onToggleSettings }) {
-  const { call, useParticipantSide, useCompactNoVideo, useHideNonVideo, useShowTalking } = useHuddleUi();
+  const { call, useParticipantSide, useCompactNoVideo, useHideNonVideo, useShowTalking, useTalkHold } = useHuddleUi();
   const participantSide = useParticipantSide();
   const compact = useCompactNoVideo();
   const hideNonVideo = useHideNonVideo();
   const showTalking = useShowTalking();
+  const talkHold = useTalkHold();
   const [expandedKey, setExpandedKey] = React.useState(null);
   const [compactKeys, setCompactKeys] = React.useState([]);
   const state = useCallState();
+  const lastSpokenRef = React.useRef(/* @__PURE__ */ new Map());
+  const [talkTick, setTalkTick] = React.useState(0);
+  const holdTalkers = hideNonVideo && showTalking;
+  React.useEffect(() => {
+    const now = Date.now();
+    for (const userId of state.speaking) lastSpokenRef.current.set(userId, now);
+    for (const userId of lastSpokenRef.current.keys())
+      if (!state.participants.includes(userId)) lastSpokenRef.current.delete(userId);
+  }, [state.speaking, state.participants]);
+  React.useEffect(() => {
+    if (!holdTalkers) return;
+    const holdMs = talkHold * 1e3;
+    let next = Infinity;
+    for (const [userId, at] of lastSpokenRef.current) {
+      if (state.speaking.has(userId)) continue;
+      if (Date.now() - at >= holdMs) continue;
+      next = Math.min(next, at + holdMs);
+    }
+    if (next === Infinity) return;
+    const timer = setTimeout(() => setTalkTick((tick) => tick + 1), Math.max(0, next - Date.now()));
+    return () => clearTimeout(timer);
+  }, [holdTalkers, talkHold, state.speaking, talkTick]);
   const stageRef = React.useRef(null);
   const stageSize = useElementSize(stageRef);
   const [videoRatios, setVideoRatios] = React.useState({});
@@ -50102,7 +50160,8 @@ function Stage({ onControlError, onToggleSettings }) {
     hideNonVideo,
     raisedHands: state.raisedHands,
     showTalking,
-    speaking: state.speaking
+    // Only visibility is held; the speaking ring and bars stay real-time.
+    speaking: holdTalkers ? heldSpeaking(state.speaking, lastSpokenRef.current, Date.now(), talkHold * 1e3) : state.speaking
   }) : [];
   const { expanded, main, sidebar } = stageSections(entries, expandedKey, compactKeys);
   React.useEffect(() => {
@@ -51473,6 +51532,7 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
     "participantSide",
     "hideNonVideo",
     "showTalking",
+    "talkHold",
     "compactControls",
     "autoHideControls",
     ...buttonKeys
@@ -51494,6 +51554,7 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
   compactNoVideo = createValueStore(true);
   hideNonVideo = createValueStore(false);
   showTalking = createValueStore(true);
+  talkHold = createValueStore(5);
   inlineLayout = createValueStore("page");
   // Kept while the pane is closed, so the toolbar can count new replies.
   thread = createValueStore(null);
@@ -51508,6 +51569,7 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
     });
     this.hideNonVideo.set(this.config.hideNonVideo);
     this.showTalking.set(this.config.showTalking);
+    this.talkHold.set(this.config.talkHold);
     this.compactNoVideo.set(this.config.compactNoVideo !== false);
     this.participantSide.set(this.config.participantSide);
     this.inlineLayout.set(this.config.layout === "separate" ? "page" : this.config.layout);
@@ -51602,6 +51664,7 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
     });
     this.hideNonVideo.set(this.config.hideNonVideo);
     this.showTalking.set(this.config.showTalking);
+    this.talkHold.set(this.config.talkHold);
     this.compactNoVideo.set(this.config.compactNoVideo !== false);
     this.participantSide.set(this.config.participantSide);
     if (changed.includes("layout") && this.config.layout !== "separate") this.inlineLayout.set(this.config.layout);
@@ -51834,6 +51897,10 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
       useShowTalking: () => React.useSyncExternalStore(this.showTalking.subscribe, this.showTalking.get),
       setShowTalking: (show) => {
         void this.api.settings.set("showTalking", show);
+      },
+      useTalkHold: () => React.useSyncExternalStore(this.talkHold.subscribe, this.talkHold.get),
+      setTalkHold: (seconds) => {
+        void this.api.settings.set("talkHold", seconds);
       }
     };
   }
