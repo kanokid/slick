@@ -6,8 +6,9 @@ This branch was previously named `locale-lock-plugin`. Plugin installs pointing 
 
 ## Better Huddles
 
-A lighter huddle client with its own window, optional in-page controls, and a direct Chime connection. This build includes four changes from the [`fix/betterhuddles-no-mic`](https://github.com/kanokid/slick/tree/fix/betterhuddles-no-mic) branch, proposed upstream in [3kh0/slick#633](https://github.com/3kh0/slick/pull/633):
+A lighter huddle client with its own window, optional in-page controls, and a direct Chime connection. This build comes from the [`feat/betterhuddles-huddlefm`](https://github.com/kanokid/slick/tree/feat/betterhuddles-huddlefm) branch: [HuddleFM](https://huddlefm.ingo.au) ported into the huddle, on top of the huddle fixes proposed upstream in [3kh0/slick#633](https://github.com/3kh0/slick/pull/633):
 
+- **HuddleFM** plays music in the huddle. Pin **HuddleFM** in the call controls for its song bar on the toolbar, with the queue, lyrics and its settings in the popover behind it, and your keyboard's media keys while the call window is focused. **Start HuddleFM** invites the workspace's own bot, found by its name and remembered for you. Its message in the huddle thread shrinks while the bar is on the toolbar, and settings in **Huddle settings** can keep its tile and captions out of the call window.
 - Joining a huddle without a microphone no longer fails. You join listening-only with the mic button greyed out, and a microphone plugged in during the call starts muted until you press the mic button.
 - A microphone plugged in mid-call keeps working after you unmute, without rejoining the huddle.
 - **Show talking participants** keeps camera-off participants visible while they are talking when **Hide non-video participants** is on. It is on by default.
@@ -30,8 +31,12 @@ https://raw.githubusercontent.com/kanokid/slick/plugins/BetterHuddlesStandalone.
 - **Hide non-video participants** — off by default. Hides camera-off participants except people with raised hands and screen shares.
 - **Show talking participants** — on by default. Keeps anyone who is talking visible while non-video participants are hidden.
 - **Keep talking participants for (seconds)** — 5 by default. How long a talking participant's tile stays visible after they stop talking.
+- **Shrink HuddleFM's message** — on by default. Collapses HuddleFM's player message in the huddle thread while its bar is on the toolbar.
+- **Hide HuddleFM's tile** — off by default. Leaves HuddleFM out of the huddle window's stage; its screen share in video mode still shows, and its music keeps playing either way.
+- **Hide captions of HuddleFM's music** — on by default. Removes HuddleFM's captions from the caption strip.
+- **Media keys** — on by default. Control HuddleFM with your keyboard's media keys, and show its song in your system's media controls, while the call window is focused. Changing this one applies the next time Slick loads the plugin.
 
-The source lives on the [`fix/betterhuddles-no-mic`](https://github.com/kanokid/slick/tree/fix/betterhuddles-no-mic) branch, proposed upstream in [3kh0/slick#633](https://github.com/3kh0/slick/pull/633). Better Huddles is built into Slick itself, so this standalone build uses the plugin id `BetterHuddlesStandalone` and appears under **User plugins** in Preferences. Turn off the built-in **Better Huddles** while using it so the two don't both patch Slack's huddle flow.
+The source lives on the [`feat/betterhuddles-huddlefm`](https://github.com/kanokid/slick/tree/feat/betterhuddles-huddlefm) branch, whose huddle fixes are proposed upstream in [3kh0/slick#633](https://github.com/3kh0/slick/pull/633); HuddleFM's panel and protocol are ported from [ingoau/huddlefm](https://github.com/ingoau/huddlefm) (AGPL-3.0). Better Huddles is built into Slick itself, so this standalone build uses the plugin id `BetterHuddlesStandalone` and appears under **User plugins** in Preferences. Turn off the built-in **Better Huddles** while using it so the two don't both patch Slack's huddle flow.
 
 ## UI Fixes
 

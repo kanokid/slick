@@ -432,7 +432,7 @@ var require_ua_parser = __commonJS({
     init_define_SLICK_CHANGELOG();
     (function(window2, undefined2) {
       "use strict";
-      var LIBVERSION = "1.0.41", EMPTY = "", UNKNOWN = "?", FUNC_TYPE = "function", UNDEF_TYPE = "undefined", OBJ_TYPE = "object", STR_TYPE = "string", MAJOR = "major", MODEL = "model", NAME = "name", TYPE = "type", VENDOR = "vendor", VERSION = "version", ARCHITECTURE = "architecture", CONSOLE = "console", MOBILE = "mobile", TABLET = "tablet", SMARTTV = "smarttv", WEARABLE = "wearable", EMBEDDED = "embedded", UA_MAX_LENGTH = 500;
+      var LIBVERSION = "1.0.41", EMPTY = "", UNKNOWN = "?", FUNC_TYPE = "function", UNDEF_TYPE = "undefined", OBJ_TYPE = "object", STR_TYPE = "string", MAJOR = "major", MODEL = "model", NAME = "name", TYPE = "type", VENDOR = "vendor", VERSION2 = "version", ARCHITECTURE = "architecture", CONSOLE = "console", MOBILE = "mobile", TABLET = "tablet", SMARTTV = "smarttv", WEARABLE = "wearable", EMBEDDED = "embedded", UA_MAX_LENGTH = 500;
       var AMAZON = "Amazon", APPLE = "Apple", ASUS = "ASUS", BLACKBERRY = "BlackBerry", BROWSER = "Browser", CHROME = "Chrome", EDGE = "Edge", FIREFOX = "Firefox", GOOGLE = "Google", HONOR = "Honor", HUAWEI = "Huawei", LENOVO = "Lenovo", LG = "LG", MICROSOFT = "Microsoft", MOTOROLA = "Motorola", NVIDIA = "Nvidia", ONEPLUS = "OnePlus", OPERA = "Opera", OPPO = "OPPO", SAMSUNG = "Samsung", SHARP = "Sharp", SONY = "Sony", XIAOMI = "Xiaomi", ZEBRA = "Zebra", FACEBOOK = "Facebook", CHROMIUM_OS = "Chromium OS", MAC_OS = "Mac OS", SUFFIX_BROWSER = " Browser";
       var extend = function(regexes2, extensions) {
         var mergedRegexes = {};
@@ -542,12 +542,12 @@ var require_ua_parser = __commonJS({
             /\b(?:crmo|crios)\/([\w\.]+)/i
             // Chrome for Android/iOS
           ],
-          [VERSION, [NAME, "Chrome"]],
+          [VERSION2, [NAME, "Chrome"]],
           [
             /edg(?:e|ios|a)?\/([\w\.]+)/i
             // Microsoft Edge
           ],
-          [VERSION, [NAME, "Edge"]],
+          [VERSION2, [NAME, "Edge"]],
           [
             // Presto based
             /(opera mini)\/([-\w\.]+)/i,
@@ -557,33 +557,33 @@ var require_ua_parser = __commonJS({
             /(opera)(?:.+version\/|[\/ ]+)([\w\.]+)/i
             // Opera
           ],
-          [NAME, VERSION],
+          [NAME, VERSION2],
           [
             /opios[\/ ]+([\w\.]+)/i
             // Opera mini on iphone >= 8.0
           ],
-          [VERSION, [NAME, OPERA + " Mini"]],
+          [VERSION2, [NAME, OPERA + " Mini"]],
           [
             /\bop(?:rg)?x\/([\w\.]+)/i
             // Opera GX
           ],
-          [VERSION, [NAME, OPERA + " GX"]],
+          [VERSION2, [NAME, OPERA + " GX"]],
           [
             /\bopr\/([\w\.]+)/i
             // Opera Webkit
           ],
-          [VERSION, [NAME, OPERA]],
+          [VERSION2, [NAME, OPERA]],
           [
             // Mixed
             /\bb[ai]*d(?:uhd|[ub]*[aekoprswx]{5,6})[\/ ]?([\w\.]+)/i
             // Baidu
           ],
-          [VERSION, [NAME, "Baidu"]],
+          [VERSION2, [NAME, "Baidu"]],
           [
             /\b(?:mxbrowser|mxios|myie2)\/?([-\w\.]*)\b/i
             // Maxthon
           ],
-          [VERSION, [NAME, "Maxthon"]],
+          [VERSION2, [NAME, "Maxthon"]],
           [
             /(kindle)\/([\w\.]+)/i,
             // Kindle
@@ -602,22 +602,22 @@ var require_ua_parser = __commonJS({
             /(weibo)__([\d\.]+)/i
             // Weibo
           ],
-          [NAME, VERSION],
+          [NAME, VERSION2],
           [
             /quark(?:pc)?\/([-\w\.]+)/i
             // Quark
           ],
-          [VERSION, [NAME, "Quark"]],
+          [VERSION2, [NAME, "Quark"]],
           [
             /\bddg\/([\w\.]+)/i
             // DuckDuckGo
           ],
-          [VERSION, [NAME, "DuckDuckGo"]],
+          [VERSION2, [NAME, "DuckDuckGo"]],
           [
             /(?:\buc? ?browser|(?:juc.+)ucweb)[\/ ]?([\w\.]+)/i
             // UCBrowser
           ],
-          [VERSION, [NAME, "UC" + BROWSER]],
+          [VERSION2, [NAME, "UC" + BROWSER]],
           [
             /microm.+\bqbcore\/([\w\.]+)/i,
             // WeChat Desktop for Windows Built-in Browser
@@ -625,97 +625,97 @@ var require_ua_parser = __commonJS({
             /micromessenger\/([\w\.]+)/i
             // WeChat
           ],
-          [VERSION, [NAME, "WeChat"]],
+          [VERSION2, [NAME, "WeChat"]],
           [
             /konqueror\/([\w\.]+)/i
             // Konqueror
           ],
-          [VERSION, [NAME, "Konqueror"]],
+          [VERSION2, [NAME, "Konqueror"]],
           [
             /trident.+rv[: ]([\w\.]{1,9})\b.+like gecko/i
             // IE11
           ],
-          [VERSION, [NAME, "IE"]],
+          [VERSION2, [NAME, "IE"]],
           [
             /ya(?:search)?browser\/([\w\.]+)/i
             // Yandex
           ],
-          [VERSION, [NAME, "Yandex"]],
+          [VERSION2, [NAME, "Yandex"]],
           [
             /slbrowser\/([\w\.]+)/i
             // Smart Lenovo Browser
           ],
-          [VERSION, [NAME, "Smart Lenovo " + BROWSER]],
+          [VERSION2, [NAME, "Smart Lenovo " + BROWSER]],
           [
             /(avast|avg)\/([\w\.]+)/i
             // Avast/AVG Secure Browser
           ],
-          [[NAME, /(.+)/, "$1 Secure " + BROWSER], VERSION],
+          [[NAME, /(.+)/, "$1 Secure " + BROWSER], VERSION2],
           [
             /\bfocus\/([\w\.]+)/i
             // Firefox Focus
           ],
-          [VERSION, [NAME, FIREFOX + " Focus"]],
+          [VERSION2, [NAME, FIREFOX + " Focus"]],
           [
             /\bopt\/([\w\.]+)/i
             // Opera Touch
           ],
-          [VERSION, [NAME, OPERA + " Touch"]],
+          [VERSION2, [NAME, OPERA + " Touch"]],
           [
             /coc_coc\w+\/([\w\.]+)/i
             // Coc Coc Browser
           ],
-          [VERSION, [NAME, "Coc Coc"]],
+          [VERSION2, [NAME, "Coc Coc"]],
           [
             /dolfin\/([\w\.]+)/i
             // Dolphin
           ],
-          [VERSION, [NAME, "Dolphin"]],
+          [VERSION2, [NAME, "Dolphin"]],
           [
             /coast\/([\w\.]+)/i
             // Opera Coast
           ],
-          [VERSION, [NAME, OPERA + " Coast"]],
+          [VERSION2, [NAME, OPERA + " Coast"]],
           [
             /miuibrowser\/([\w\.]+)/i
             // MIUI Browser
           ],
-          [VERSION, [NAME, "MIUI" + SUFFIX_BROWSER]],
+          [VERSION2, [NAME, "MIUI" + SUFFIX_BROWSER]],
           [
             /fxios\/([\w\.-]+)/i
             // Firefox for iOS
           ],
-          [VERSION, [NAME, FIREFOX]],
+          [VERSION2, [NAME, FIREFOX]],
           [
             /\bqihoobrowser\/?([\w\.]*)/i
             // 360
           ],
-          [VERSION, [NAME, "360"]],
+          [VERSION2, [NAME, "360"]],
           [
             /\b(qq)\/([\w\.]+)/i
             // QQ
           ],
-          [[NAME, /(.+)/, "$1Browser"], VERSION],
+          [[NAME, /(.+)/, "$1Browser"], VERSION2],
           [
             /(oculus|sailfish|huawei|vivo|pico)browser\/([\w\.]+)/i
           ],
-          [[NAME, /(.+)/, "$1" + SUFFIX_BROWSER], VERSION],
+          [[NAME, /(.+)/, "$1" + SUFFIX_BROWSER], VERSION2],
           [
             // Oculus/Sailfish/HuaweiBrowser/VivoBrowser/PicoBrowser
             /samsungbrowser\/([\w\.]+)/i
             // Samsung Internet
           ],
-          [VERSION, [NAME, SAMSUNG + " Internet"]],
+          [VERSION2, [NAME, SAMSUNG + " Internet"]],
           [
             /metasr[\/ ]?([\d\.]+)/i
             // Sogou Explorer
           ],
-          [VERSION, [NAME, "Sogou Explorer"]],
+          [VERSION2, [NAME, "Sogou Explorer"]],
           [
             /(sogou)mo\w+\/([\d\.]+)/i
             // Sogou Mobile
           ],
-          [[NAME, "Sogou Mobile"], VERSION],
+          [[NAME, "Sogou Mobile"], VERSION2],
           [
             /(electron)\/([\w\.]+) safari/i,
             // Electron-based App
@@ -724,7 +724,7 @@ var require_ua_parser = __commonJS({
             /m?(qqbrowser|2345(?=browser|chrome|explorer))\w*[\/ ]?v?([\w\.]+)/i
             // QQ/2345
           ],
-          [NAME, VERSION],
+          [NAME, VERSION2],
           [
             /(lbbrowser|rekonq)/i,
             // LieBao Browser/Rekonq
@@ -738,13 +738,13 @@ var require_ua_parser = __commonJS({
             /ome\/([\w\.]+).+qihu (360)[es]e/i
             // 360
           ],
-          [VERSION, NAME],
+          [VERSION2, NAME],
           [
             // WebView
             /((?:fban\/fbios|fb_iab\/fb4a)(?!.+fbav)|;fbav\/([\w\.]+);)/i
             // Facebook App for iOS & Android
           ],
-          [[NAME, FACEBOOK], VERSION],
+          [[NAME, FACEBOOK], VERSION2],
           [
             /(Klarna)\/([\w\.]+)/i,
             // Klarna Shopping Browser for iOS & Android
@@ -765,72 +765,72 @@ var require_ua_parser = __commonJS({
             /(chromium|instagram|snapchat)[\/ ]([-\w\.]+)/i
             // Chromium/Instagram/Snapchat
           ],
-          [NAME, VERSION],
+          [NAME, VERSION2],
           [
             /\bgsa\/([\w\.]+) .*safari\//i
             // Google Search Appliance on iOS
           ],
-          [VERSION, [NAME, "GSA"]],
+          [VERSION2, [NAME, "GSA"]],
           [
             /musical_ly(?:.+app_?version\/|_)([\w\.]+)/i
             // TikTok
           ],
-          [VERSION, [NAME, "TikTok"]],
+          [VERSION2, [NAME, "TikTok"]],
           [
             /headlesschrome(?:\/([\w\.]+)| )/i
             // Chrome Headless
           ],
-          [VERSION, [NAME, CHROME + " Headless"]],
+          [VERSION2, [NAME, CHROME + " Headless"]],
           [
             / wv\).+(chrome)\/([\w\.]+)/i
             // Chrome WebView
           ],
-          [[NAME, CHROME + " WebView"], VERSION],
+          [[NAME, CHROME + " WebView"], VERSION2],
           [
             /droid.+ version\/([\w\.]+)\b.+(?:mobile safari|safari)/i
             // Android Browser
           ],
-          [VERSION, [NAME, "Android " + BROWSER]],
+          [VERSION2, [NAME, "Android " + BROWSER]],
           [
             /(chrome|omniweb|arora|[tizenoka]{5} ?browser)\/v?([\w\.]+)/i
             // Chrome/OmniWeb/Arora/Tizen/Nokia
           ],
-          [NAME, VERSION],
+          [NAME, VERSION2],
           [
             /version\/([\w\.\,]+) .*mobile\/\w+ (safari)/i
             // Mobile Safari
           ],
-          [VERSION, [NAME, "Mobile Safari"]],
+          [VERSION2, [NAME, "Mobile Safari"]],
           [
             /version\/([\w(\.|\,)]+) .*(mobile ?safari|safari)/i
             // Safari & Safari Mobile
           ],
-          [VERSION, NAME],
+          [VERSION2, NAME],
           [
             /webkit.+?(mobile ?safari|safari)(\/[\w\.]+)/i
             // Safari < 3.0
           ],
-          [NAME, [VERSION, strMapper, oldSafariMap]],
+          [NAME, [VERSION2, strMapper, oldSafariMap]],
           [
             /(webkit|khtml)\/([\w\.]+)/i
           ],
-          [NAME, VERSION],
+          [NAME, VERSION2],
           [
             // Gecko based
             /(navigator|netscape\d?)\/([-\w\.]+)/i
             // Netscape
           ],
-          [[NAME, "Netscape"], VERSION],
+          [[NAME, "Netscape"], VERSION2],
           [
             /(wolvic|librewolf)\/([\w\.]+)/i
             // Wolvic/LibreWolf
           ],
-          [NAME, VERSION],
+          [NAME, VERSION2],
           [
             /mobile vr; rv:([\w\.]+)\).+firefox/i
             // Firefox Reality
           ],
-          [VERSION, [NAME, FIREFOX + " Reality"]],
+          [VERSION2, [NAME, FIREFOX + " Reality"]],
           [
             /ekiohf.+(flow)\/([\w\.]+)/i,
             // Flow
@@ -850,12 +850,12 @@ var require_ua_parser = __commonJS({
             /\b(links) \(([\w\.]+)/i
             // Links
           ],
-          [NAME, [VERSION, /_/g, "."]],
+          [NAME, [VERSION2, /_/g, "."]],
           [
             /(cobalt)\/([\w\.]+)/i
             // Cobalt
           ],
-          [NAME, [VERSION, /master.|lts./, ""]]
+          [NAME, [VERSION2, /master.|lts./, ""]]
         ],
         cpu: [
           [
@@ -1580,17 +1580,17 @@ var require_ua_parser = __commonJS({
             /windows.+ edge\/([\w\.]+)/i
             // EdgeHTML
           ],
-          [VERSION, [NAME, EDGE + "HTML"]],
+          [VERSION2, [NAME, EDGE + "HTML"]],
           [
             /(arkweb)\/([\w\.]+)/i
             // ArkWeb
           ],
-          [NAME, VERSION],
+          [NAME, VERSION2],
           [
             /webkit\/537\.36.+chrome\/(?!27)([\w\.]+)/i
             // Blink
           ],
-          [VERSION, [NAME, "Blink"]],
+          [VERSION2, [NAME, "Blink"]],
           [
             /(presto)\/([\w\.]+)/i,
             // Presto
@@ -1605,7 +1605,7 @@ var require_ua_parser = __commonJS({
             /\b(libweb)/i
             // LibWeb
           ],
-          [NAME, VERSION],
+          [NAME, VERSION2],
           [
             /ladybird\//i
           ],
@@ -1614,7 +1614,7 @@ var require_ua_parser = __commonJS({
             /rv\:([\w\.]{1,9})\b.+(gecko)/i
             // Gecko
           ],
-          [VERSION, NAME]
+          [VERSION2, NAME]
         ],
         os: [
           [
@@ -1622,19 +1622,19 @@ var require_ua_parser = __commonJS({
             /microsoft (windows) (vista|xp)/i
             // Windows (iTunes)
           ],
-          [NAME, VERSION],
+          [NAME, VERSION2],
           [
             /(windows (?:phone(?: os)?|mobile|iot))[\/ ]?([\d\.\w ]*)/i
             // Windows Phone
           ],
-          [NAME, [VERSION, strMapper, windowsVersionMap]],
+          [NAME, [VERSION2, strMapper, windowsVersionMap]],
           [
             /windows nt 6\.2; (arm)/i,
             // Windows RT
             /windows[\/ ]([ntce\d\. ]+\w)(?!.+xbox)/i,
             /(?:win(?=3|9|n)|win 9x )([nt\d\.]+)/i
           ],
-          [[VERSION, strMapper, windowsVersionMap], [NAME, "Windows"]],
+          [[VERSION2, strMapper, windowsVersionMap], [NAME, "Windows"]],
           [
             // iOS/macOS
             /[adehimnop]{4,7}\b(?:.*os ([\w]+) like mac|; opera)/i,
@@ -1642,66 +1642,66 @@ var require_ua_parser = __commonJS({
             /(?:ios;fbsv\/|iphone.+ios[\/ ])([\d\.]+)/i,
             /cfnetwork\/.+darwin/i
           ],
-          [[VERSION, /_/g, "."], [NAME, "iOS"]],
+          [[VERSION2, /_/g, "."], [NAME, "iOS"]],
           [
             /(mac os x) ?([\w\. ]*)/i,
             /(macintosh|mac_powerpc\b)(?!.+haiku)/i
             // Mac OS
           ],
-          [[NAME, MAC_OS], [VERSION, /_/g, "."]],
+          [[NAME, MAC_OS], [VERSION2, /_/g, "."]],
           [
             // Mobile OSes
             /droid ([\w\.]+)\b.+(android[- ]x86|harmonyos)/i
             // Android-x86/HarmonyOS
           ],
-          [VERSION, NAME],
+          [VERSION2, NAME],
           [
             /(ubuntu) ([\w\.]+) like android/i
             // Ubuntu Touch
           ],
-          [[NAME, /(.+)/, "$1 Touch"], VERSION],
+          [[NAME, /(.+)/, "$1 Touch"], VERSION2],
           [
             // Android/Blackberry/WebOS/QNX/Bada/RIM/KaiOS/Maemo/MeeGo/S40/Sailfish OS/OpenHarmony/Tizen
             /(android|bada|blackberry|kaios|maemo|meego|openharmony|qnx|rim tablet os|sailfish|series40|symbian|tizen|webos)\w*[-\/; ]?([\d\.]*)/i
           ],
-          [NAME, VERSION],
+          [NAME, VERSION2],
           [
             /\(bb(10);/i
             // BlackBerry 10
           ],
-          [VERSION, [NAME, BLACKBERRY]],
+          [VERSION2, [NAME, BLACKBERRY]],
           [
             /(?:symbian ?os|symbos|s60(?=;)|series ?60)[-\/ ]?([\w\.]*)/i
             // Symbian
           ],
-          [VERSION, [NAME, "Symbian"]],
+          [VERSION2, [NAME, "Symbian"]],
           [
             /mozilla\/[\d\.]+ \((?:mobile|tablet|tv|mobile; [\w ]+); rv:.+ gecko\/([\w\.]+)/i
             // Firefox OS
           ],
-          [VERSION, [NAME, FIREFOX + " OS"]],
+          [VERSION2, [NAME, FIREFOX + " OS"]],
           [
             /web0s;.+rt(tv)/i,
             /\b(?:hp)?wos(?:browser)?\/([\w\.]+)/i
             // WebOS
           ],
-          [VERSION, [NAME, "webOS"]],
+          [VERSION2, [NAME, "webOS"]],
           [
             /watch(?: ?os[,\/]|\d,\d\/)([\d\.]+)/i
             // watchOS
           ],
-          [VERSION, [NAME, "watchOS"]],
+          [VERSION2, [NAME, "watchOS"]],
           [
             // Google Chromecast
             /crkey\/([\d\.]+)/i
             // Google Chromecast
           ],
-          [VERSION, [NAME, CHROME + "cast"]],
+          [VERSION2, [NAME, CHROME + "cast"]],
           [
             /(cros) [\w]+(?:\)| ([\w\.]+)\b)/i
             // Chromium OS
           ],
-          [[NAME, CHROMIUM_OS], VERSION],
+          [[NAME, CHROMIUM_OS], VERSION2],
           [
             // Smart TVs
             /panasonic;(viera)/i,
@@ -1733,12 +1733,12 @@ var require_ua_parser = __commonJS({
             /(haiku) (\w+)/i
             // Haiku
           ],
-          [NAME, VERSION],
+          [NAME, VERSION2],
           [
             /(sunos) ?([\w\.\d]*)/i
             // Solaris
           ],
-          [[NAME, "Solaris"], VERSION],
+          [[NAME, "Solaris"], VERSION2],
           [
             /((?:open)?solaris)[-\/ ]?([\w\.]*)/i,
             // Solaris
@@ -1749,7 +1749,7 @@ var require_ua_parser = __commonJS({
             /(unix) ?([\w\.]*)/i
             // UNIX
           ],
-          [NAME, VERSION]
+          [NAME, VERSION2]
         ]
       };
       var UAParser = function(ua, extensions) {
@@ -1768,9 +1768,9 @@ var require_ua_parser = __commonJS({
         this.getBrowser = function() {
           var _browser = {};
           _browser[NAME] = undefined2;
-          _browser[VERSION] = undefined2;
+          _browser[VERSION2] = undefined2;
           rgxMapper.call(_browser, _ua, _rgxmap.browser);
-          _browser[MAJOR] = majorize(_browser[VERSION]);
+          _browser[MAJOR] = majorize(_browser[VERSION2]);
           if (_isSelfNav && _navigator && _navigator.brave && typeof _navigator.brave.isBrave == FUNC_TYPE) {
             _browser[NAME] = "Brave";
           }
@@ -1800,14 +1800,14 @@ var require_ua_parser = __commonJS({
         this.getEngine = function() {
           var _engine = {};
           _engine[NAME] = undefined2;
-          _engine[VERSION] = undefined2;
+          _engine[VERSION2] = undefined2;
           rgxMapper.call(_engine, _ua, _rgxmap.engine);
           return _engine;
         };
         this.getOS = function() {
           var _os = {};
           _os[NAME] = undefined2;
-          _os[VERSION] = undefined2;
+          _os[VERSION2] = undefined2;
           rgxMapper.call(_os, _ua, _rgxmap.os);
           if (_isSelfNav && !_os[NAME] && _uach && _uach.platform && _uach.platform != "Unknown") {
             _os[NAME] = _uach.platform.replace(/chrome os/i, CHROMIUM_OS).replace(/macos/i, MAC_OS);
@@ -1835,10 +1835,10 @@ var require_ua_parser = __commonJS({
         return this;
       };
       UAParser.VERSION = LIBVERSION;
-      UAParser.BROWSER = enumerize([NAME, VERSION, MAJOR]);
+      UAParser.BROWSER = enumerize([NAME, VERSION2, MAJOR]);
       UAParser.CPU = enumerize([ARCHITECTURE]);
       UAParser.DEVICE = enumerize([MODEL, VENDOR, TYPE, CONSOLE, MOBILE, SMARTTV, TABLET, WEARABLE, EMBEDDED]);
-      UAParser.ENGINE = UAParser.OS = enumerize([NAME, VERSION]);
+      UAParser.ENGINE = UAParser.OS = enumerize([NAME, VERSION2]);
       if (typeof exports !== UNDEF_TYPE) {
         if (typeof module2 !== UNDEF_TYPE && module2.exports) {
           exports = module2.exports = UAParser;
@@ -5817,25 +5817,25 @@ var require_InMemoryJSONEventBuffer = __commonJS({
         return size + this.ingestionEventSize >= this.maxBufferItemCapacityBytes || this.currentIngestionEvent.payloads.length === _InMemoryJSONEventBuffer.MAX_PAYLOAD_ITEMS;
       }
       getSize(item) {
-        let bytes = 0;
+        let bytes2 = 0;
         if (typeof item === "object") {
           for (const [key, value] of Object.entries(item)) {
-            bytes += this.getPrimitiveSize(key);
-            bytes += this.getSize(value);
+            bytes2 += this.getPrimitiveSize(key);
+            bytes2 += this.getSize(value);
           }
         } else {
-          bytes += this.getPrimitiveSize(item);
+          bytes2 += this.getPrimitiveSize(item);
         }
-        return bytes;
+        return bytes2;
       }
       getPrimitiveSize(item) {
-        let bytes = 0;
+        let bytes2 = 0;
         if (typeof item === "string") {
-          bytes += item.length * 2;
+          bytes2 += item.length * 2;
         } else if (typeof item === "number") {
-          bytes += 8;
+          bytes2 += 8;
         }
-        return bytes;
+        return bytes2;
       }
       isFull() {
         return this.bufferSize === this.maxBufferCapacityBytes || this.buffer.length === this.totalBufferItems;
@@ -8515,20 +8515,20 @@ var require_umd = __commonJS({
             lo & 255
           ];
         };
-        Long.fromBytes = function fromBytes(bytes, unsigned, le) {
-          return le ? Long.fromBytesLE(bytes, unsigned) : Long.fromBytesBE(bytes, unsigned);
+        Long.fromBytes = function fromBytes(bytes2, unsigned, le) {
+          return le ? Long.fromBytesLE(bytes2, unsigned) : Long.fromBytesBE(bytes2, unsigned);
         };
-        Long.fromBytesLE = function fromBytesLE(bytes, unsigned) {
+        Long.fromBytesLE = function fromBytesLE(bytes2, unsigned) {
           return new Long(
-            bytes[0] | bytes[1] << 8 | bytes[2] << 16 | bytes[3] << 24,
-            bytes[4] | bytes[5] << 8 | bytes[6] << 16 | bytes[7] << 24,
+            bytes2[0] | bytes2[1] << 8 | bytes2[2] << 16 | bytes2[3] << 24,
+            bytes2[4] | bytes2[5] << 8 | bytes2[6] << 16 | bytes2[7] << 24,
             unsigned
           );
         };
-        Long.fromBytesBE = function fromBytesBE(bytes, unsigned) {
+        Long.fromBytesBE = function fromBytesBE(bytes2, unsigned) {
           return new Long(
-            bytes[4] << 24 | bytes[5] << 16 | bytes[6] << 8 | bytes[7],
-            bytes[0] << 24 | bytes[1] << 16 | bytes[2] << 8 | bytes[3],
+            bytes2[4] << 24 | bytes2[5] << 16 | bytes2[6] << 8 | bytes2[7],
+            bytes2[0] << 24 | bytes2[1] << 16 | bytes2[2] << 8 | bytes2[3],
             unsigned
           );
         };
@@ -9038,9 +9038,9 @@ var require_writer = __commonJS({
       return writer.view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
     }
     Writer.prototype.fixed32s = function write_fixed32s(value) {
-      var n = value.length, bytes = n * 4;
-      this.uint32(bytes);
-      this._reserve(bytes);
+      var n = value.length, bytes2 = n * 4;
+      this.uint32(bytes2);
+      this._reserve(bytes2);
       var p = this.pos, i, dv = getLazyView(this, n, VIEW_THRESHOLD_INT);
       if (dv)
         for (i = 0; i < n; ++i) {
@@ -9054,14 +9054,14 @@ var require_writer = __commonJS({
           p += 4;
         }
       }
-      this.pos += bytes;
+      this.pos += bytes2;
       return this;
     };
     Writer.prototype.sfixed32s = Writer.prototype.fixed32s;
     Writer.prototype.fixed64s = function write_fixed64s(value) {
-      var n = value.length, bytes = n * 8;
-      this.uint32(bytes);
-      this._reserve(bytes);
+      var n = value.length, bytes2 = n * 8;
+      this.uint32(bytes2);
+      this._reserve(bytes2);
       var p = this.pos, i, bits, dv = getLazyView(this, n, VIEW_THRESHOLD_INT);
       if (dv)
         for (i = 0; i < n; ++i) {
@@ -9079,14 +9079,14 @@ var require_writer = __commonJS({
           p += 8;
         }
       }
-      this.pos += bytes;
+      this.pos += bytes2;
       return this;
     };
     Writer.prototype.sfixed64s = Writer.prototype.fixed64s;
     Writer.prototype.floats = function write_floats(value) {
-      var n = value.length, bytes = n * 4;
-      this.uint32(bytes);
-      this._reserve(bytes);
+      var n = value.length, bytes2 = n * 4;
+      this.uint32(bytes2);
+      this._reserve(bytes2);
       var p = this.pos, i, dv = getLazyView(this, n, VIEW_THRESHOLD_FLOAT);
       if (dv)
         for (i = 0; i < n; ++i) {
@@ -9100,13 +9100,13 @@ var require_writer = __commonJS({
           p += 4;
         }
       }
-      this.pos += bytes;
+      this.pos += bytes2;
       return this;
     };
     Writer.prototype.doubles = function write_doubles(value) {
-      var n = value.length, bytes = n * 8;
-      this.uint32(bytes);
-      this._reserve(bytes);
+      var n = value.length, bytes2 = n * 8;
+      this.uint32(bytes2);
+      this._reserve(bytes2);
       var p = this.pos, i, dv = getLazyView(this, n, VIEW_THRESHOLD_FLOAT);
       if (dv)
         for (i = 0; i < n; ++i) {
@@ -9120,7 +9120,7 @@ var require_writer = __commonJS({
           p += 8;
         }
       }
-      this.pos += bytes;
+      this.pos += bytes2;
       return this;
     };
     Writer.prototype.fork = function fork() {
@@ -46129,6 +46129,450 @@ var init_chimeSdk = __esm({
   }
 });
 
+// huddlefm/seal.ts
+function bytes(base64) {
+  return Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+}
+var curve, Sealing;
+var init_seal = __esm({
+  "huddlefm/seal.ts"() {
+    init_define_SLICK_CHANGELOG();
+    curve = { name: "ECDH", namedCurve: "P-256" };
+    Sealing = class {
+      pair = crypto.subtle.generateKey(curve, false, ["deriveKey"]);
+      /** the key shared with each bot key heard, as a session has its own */
+      shared = /* @__PURE__ */ new Map();
+      /** This client's public key, sent with `sync`, in base64. */
+      async publicKey() {
+        const raw = await crypto.subtle.exportKey("raw", (await this.pair).publicKey);
+        return btoa(String.fromCharCode(...new Uint8Array(raw)));
+      }
+      /** A sealed message's payload, or undefined when it isn't for this client. */
+      async open(sealed) {
+        let key = this.shared.get(sealed.key);
+        if (!key) {
+          key = this.derive(sealed.key);
+          this.shared.set(sealed.key, key);
+        }
+        try {
+          const plain = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: bytes(sealed.iv) },
+            await key,
+            bytes(sealed.data)
+          );
+          return JSON.parse(new TextDecoder().decode(plain));
+        } catch {
+          return void 0;
+        }
+      }
+      async derive(peer) {
+        const point = await crypto.subtle.importKey("raw", bytes(peer), curve, false, []);
+        return crypto.subtle.deriveKey(
+          { name: "ECDH", public: point },
+          (await this.pair).privateKey,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["decrypt"]
+        );
+      }
+    };
+  }
+});
+
+// huddlefm/store.ts
+var Store;
+var init_store = __esm({
+  "huddlefm/store.ts"() {
+    init_define_SLICK_CHANGELOG();
+    Store = class {
+      constructor(value) {
+        this.value = value;
+      }
+      value;
+      listeners = /* @__PURE__ */ new Set();
+      get = () => this.value;
+      set(value) {
+        if (Object.is(value, this.value)) return;
+        this.value = value;
+        for (const listener of [...this.listeners]) listener();
+      }
+      subscribe = (listener) => {
+        this.listeners.add(listener);
+        return () => {
+          this.listeners.delete(listener);
+        };
+      };
+      use() {
+        return React.useSyncExternalStore(this.subscribe, this.get);
+      }
+    };
+  }
+});
+
+// huddlefm/protocol.ts
+function skipVoteCount(votes, selfId) {
+  if (!votes?.userIds.length || !(votes.needed > 0)) return void 0;
+  const count = votes.userIds.length;
+  return {
+    count,
+    needed: votes.needed,
+    text: `${count}/${votes.needed}`,
+    mine: Boolean(selfId && votes.userIds.includes(selfId))
+  };
+}
+function slackUserId(externalUserId) {
+  const parts = (externalUserId ?? "").split("-");
+  const userId = parts.length === 3 || parts.length === 4 ? parts[2] : "";
+  return userId && /^[UW][A-Z0-9]+$/.test(userId) ? userId : void 0;
+}
+function requestId() {
+  return Math.random().toString(36).slice(2, 10);
+}
+var TOPIC, VERSION, PROTOCOL, MAX_BYTES, REQUEST_TIMEOUT_MS, CHUNK_TIMEOUT_MS, SYNC_RETRY_MS, SYNC_RETRIES, QUIET_MS, GONE_MS, HuddleFMClient;
+var init_protocol = __esm({
+  "huddlefm/protocol.ts"() {
+    init_define_SLICK_CHANGELOG();
+    init_seal();
+    init_store();
+    TOPIC = "huddlefm";
+    VERSION = 1;
+    PROTOCOL = 1;
+    MAX_BYTES = 2048;
+    REQUEST_TIMEOUT_MS = 15e3;
+    CHUNK_TIMEOUT_MS = 5e3;
+    SYNC_RETRY_MS = 4e3;
+    SYNC_RETRIES = 3;
+    QUIET_MS = 2e4;
+    GONE_MS = 45e3;
+    HuddleFMClient = class {
+      constructor(selfUserId, log = () => {
+      }, knownBot = () => void 0, options = {}) {
+        this.selfUserId = selfUserId;
+        this.log = log;
+        this.knownBot = knownBot;
+        if (options.seal !== false && globalThis.crypto?.subtle) this.sealing = new Sealing();
+        this.client = options.client;
+      }
+      selfUserId;
+      log;
+      knownBot;
+      presence = new Store("offline");
+      state = new Store(void 0);
+      you = new Store(void 0);
+      /** when the latest state arrived, by performance.now() */
+      receivedAt = 0;
+      /** the bot's Slack user, once it has sent state */
+      botUserId;
+      send;
+      pending = /* @__PURE__ */ new Map();
+      chunks = /* @__PURE__ */ new Map();
+      /** the attendee whose state is believed, the bot's */
+      botAttendee;
+      syncTimer;
+      /** when the bot was last heard, by performance.now() */
+      heardAt = 0;
+      watchTimer;
+      /** opens what the bot seals for this user, which the huddle can't read */
+      sealing;
+      /** this client's public key, once it's made */
+      key;
+      /** sealed messages, opened one at a time so they're handled in order */
+      opening = Promise.resolve();
+      client;
+      /** The huddle's data channel opened, with a way to send on it. */
+      connect(send) {
+        this.forget();
+        this.send = send;
+        this.presence.set("waiting");
+        clearInterval(this.watchTimer);
+        this.watchTimer = setInterval(() => this.watch(), QUIET_MS / 2);
+        this.sync();
+      }
+      /** The data channel closed. */
+      disconnect() {
+        this.send = void 0;
+        clearInterval(this.watchTimer);
+        this.forget();
+        this.presence.set("offline");
+      }
+      forget() {
+        this.botAttendee = void 0;
+        this.botUserId = void 0;
+        clearTimeout(this.syncTimer);
+        for (const { timer } of this.chunks.values()) clearTimeout(timer);
+        this.chunks.clear();
+        for (const [id2, request] of this.pending) {
+          clearTimeout(request.timer);
+          request.resolve({ ok: false, error: "disconnected" });
+          this.pending.delete(id2);
+        }
+        this.state.set(void 0);
+        this.you.set(void 0);
+      }
+      /**
+       * A bot that crashed or was removed says nothing more, so a quiet one is
+       * pinged, and one that stays quiet is gone.
+       */
+      watch() {
+        if (this.presence.get() !== "connected") return;
+        const quiet = performance.now() - this.heardAt;
+        if (quiet > GONE_MS) {
+          this.log("HuddleFM stopped answering");
+          this.closeSession();
+        } else if (quiet > QUIET_MS) this.post({ type: "ping" });
+      }
+      /**
+       * Whether a message is the bot's. Chime stamps each with its sender's
+       * Slack user, so once the bot's user is known only it is believed; before
+       * that, whoever sends state first is.
+       */
+      fromBot({ attendeeId, userId }) {
+        const bot = this.botUserId ?? this.knownBot();
+        if (bot) return userId === bot;
+        return !this.botAttendee || attendeeId === this.botAttendee;
+      }
+      /** The playback position now, counting time since the state arrived. */
+      position(now = performance.now()) {
+        const state = this.state.get();
+        if (!state) return 0;
+        const { position, state: playback } = state.session;
+        if (playback !== "playing") return position;
+        const elapsed = (now - this.receivedAt) / 1e3;
+        const duration = state.nowPlaying?.duration;
+        const at = position + elapsed;
+        return duration ? Math.min(at, duration) : at;
+      }
+      /**
+       * Seeks to `seconds`, showing it straight away rather than once the bot's
+       * state follows, and going back if the bot refuses.
+       */
+      async seek(seconds) {
+        const before = this.state.get();
+        if (!before) return { ok: false, error: "HuddleFM isn't playing." };
+        const receivedAt = this.receivedAt;
+        this.receivedAt = performance.now();
+        this.state.set({
+          ...before,
+          session: { ...before.session, position: seconds }
+        });
+        const result = await this.command({ type: "seek", to: seconds });
+        if (!result.ok && this.state.get()?.seq === before.seq) {
+          this.receivedAt = receivedAt;
+          this.state.set(before);
+        }
+        return result;
+      }
+      /** Does what a player button or dialog does, as docs/data-channel.md lists them. */
+      command(command) {
+        return this.request({ type: "command", command });
+      }
+      /** Changes one setting, or applies a permission preset. */
+      setting(setting, change) {
+        return this.request({ type: "setting", setting, ...change });
+      }
+      receive(message) {
+        if (message.throttled) {
+          this.log("Chime throttled a message this client sent");
+          return;
+        }
+        let payload;
+        try {
+          payload = JSON.parse(new TextDecoder().decode(message.data));
+        } catch {
+          return;
+        }
+        if (!payload || payload.v !== VERSION || typeof payload.type !== "string") return;
+        const sender = {
+          attendeeId: message.senderAttendeeId,
+          userId: slackUserId(message.senderExternalUserId)
+        };
+        if (payload.type === "chunk") return this.receiveChunk(sender, payload);
+        this.handle(sender, payload);
+      }
+      handle({ attendeeId, userId }, payload) {
+        if (typeof payload.to === "string" && payload.to !== this.selfUserId()) return;
+        if (!this.fromBot({ attendeeId, userId })) return;
+        this.heardAt = performance.now();
+        switch (payload.type) {
+          case "hello": {
+            this.botAttendee = attendeeId;
+            this.botUserId = userId;
+            if (payload.protocol !== PROTOCOL) {
+              this.log(`HuddleFM speaks protocol ${String(payload.protocol)}`);
+              this.presence.set("incompatible");
+              return;
+            }
+            this.state.set(void 0);
+            this.you.set(void 0);
+            this.presence.set("waiting");
+            this.sync();
+            return;
+          }
+          case "state": {
+            const state = payload;
+            if (typeof state.seq !== "number" || typeof state.session?.state !== "string") return;
+            this.botAttendee = attendeeId;
+            this.botUserId = userId;
+            const current = this.state.get();
+            if (current && state.seq < current.seq) return;
+            clearTimeout(this.syncTimer);
+            if (state.session.state === "ended" || state.session.state === "suspended") {
+              this.closeSession();
+              return;
+            }
+            this.receivedAt = performance.now();
+            if (this.presence.get() !== "incompatible") this.presence.set("connected");
+            this.state.set(state);
+            return;
+          }
+          case "you": {
+            const { capabilities, admin, settings: settings2, jellyfin } = payload;
+            this.you.set({
+              capabilities,
+              admin,
+              settings: settings2,
+              ...typeof jellyfin === "boolean" ? { jellyfin } : {}
+            });
+            return;
+          }
+          case "sealed": {
+            const { key, iv, data } = payload;
+            const sealing = this.sealing;
+            if (!sealing || typeof key !== "string" || typeof iv !== "string" || typeof data !== "string") return;
+            this.opening = this.opening.then(async () => {
+              const inner = await sealing.open({ key, iv, data });
+              if (!inner || inner.v !== VERSION || typeof inner.type !== "string" || inner.type === "sealed" || inner.to !== this.selfUserId())
+                return;
+              this.handle({ attendeeId, userId }, inner);
+            }).catch((err) => this.log(`Couldn't open a message: ${err}`));
+            return;
+          }
+          case "resync":
+            this.sync();
+            return;
+          case "result": {
+            const id2 = String(payload.id);
+            const request = this.pending.get(id2);
+            if (!request) return;
+            clearTimeout(request.timer);
+            this.pending.delete(id2);
+            const { v: _v, type: _type, to: _to, id: _id, ...result } = payload;
+            request.resolve(result);
+            return;
+          }
+        }
+      }
+      /** Forgets the session the bot has left, and settles what was waiting. */
+      closeSession() {
+        for (const [id2, request] of this.pending) {
+          clearTimeout(request.timer);
+          request.resolve(
+            request.type === "end" ? { ok: true } : { ok: false, error: "ended", message: "The session ended." }
+          );
+          this.pending.delete(id2);
+        }
+        this.botAttendee = void 0;
+        this.botUserId = void 0;
+        this.state.set(void 0);
+        this.you.set(void 0);
+        if (this.send) this.presence.set("waiting");
+      }
+      receiveChunk(sender, payload) {
+        const { id: id2, i, n, data } = payload;
+        if (typeof id2 !== "string" || typeof i !== "number" || typeof n !== "number" || typeof data !== "string" || i < 0 || i >= n || n > 64)
+          return;
+        if (!this.fromBot(sender)) return;
+        const key = `${sender.attendeeId}/${id2}`;
+        let entry = this.chunks.get(key);
+        if (!entry) {
+          entry = {
+            // oxlint-disable-next-line unicorn/no-new-array -- n empty slots, filled in by index as the parts arrive
+            parts: new Array(n),
+            timer: setTimeout(() => {
+              this.chunks.delete(key);
+              this.log("A message from HuddleFM arrived incomplete");
+              this.sync();
+            }, CHUNK_TIMEOUT_MS)
+          };
+          this.chunks.set(key, entry);
+        }
+        entry.parts[i] = data;
+        for (let index = 0; index < n; index++) if (entry.parts[index] === void 0) return;
+        clearTimeout(entry.timer);
+        this.chunks.delete(key);
+        try {
+          const whole = JSON.parse(entry.parts.join(""));
+          if (whole?.v === VERSION && typeof whole.type === "string") this.handle(sender, whole);
+        } catch {
+        }
+      }
+      /** Asks the bot for the session, again a few times while it doesn't answer. */
+      sync(attempt = 0) {
+        clearTimeout(this.syncTimer);
+        if (!this.send) return;
+        const sync = (key) => ({
+          type: "sync",
+          ...this.client ? { client: this.client } : {},
+          ...key ? { key } : {}
+        });
+        if (this.sealing && !this.key)
+          this.sealing.publicKey().then((key) => {
+            this.key = key;
+            this.post(sync(key));
+          }).catch(() => this.post(sync()));
+        else if (!this.post(sync(this.key))) return;
+        if (attempt + 1 >= SYNC_RETRIES) return;
+        this.syncTimer = setTimeout(() => {
+          if (this.presence.get() === "waiting") this.sync(attempt + 1);
+        }, SYNC_RETRY_MS);
+      }
+      request(body) {
+        const id2 = requestId();
+        return new Promise((resolve) => {
+          const timer = setTimeout(() => {
+            this.pending.delete(id2);
+            resolve({
+              ok: false,
+              error: "timeout",
+              message: "HuddleFM didn't answer."
+            });
+          }, REQUEST_TIMEOUT_MS);
+          const command = body.command;
+          this.pending.set(id2, {
+            resolve,
+            timer,
+            type: String(command?.type ?? body.type)
+          });
+          if (!this.post({ ...body, id: id2 })) {
+            clearTimeout(timer);
+            this.pending.delete(id2);
+            resolve({
+              ok: false,
+              error: "offline",
+              message: "Not connected to the huddle."
+            });
+          }
+        });
+      }
+      post(payload) {
+        if (!this.send) return false;
+        const data = new TextEncoder().encode(JSON.stringify({ ...payload, v: VERSION }));
+        if (data.length > MAX_BYTES) {
+          this.log(`Couldn't send ${String(payload.type)}: it's too large`);
+          return false;
+        }
+        try {
+          this.send(data);
+          return true;
+        } catch (err) {
+          this.log(`Couldn't send ${String(payload.type)}: ${err}`);
+          return false;
+        }
+      }
+    };
+  }
+});
+
 // media/videoQuality.ts
 function targetSizeForHeight(devicePixels) {
   if (devicePixels <= 180) return TARGET_DISPLAY_SIZE.low;
@@ -46653,7 +47097,7 @@ function stringField(entries, number) {
   return field?.bytes ? decoder.decode(field.bytes) : "";
 }
 function decodeAwarenessMessages(data) {
-  if (data.length > MAX_BYTES) return [];
+  if (data.length > MAX_BYTES2) return [];
   try {
     const messages = [];
     for (const field of fields(data)) {
@@ -46688,22 +47132,22 @@ function decodeAwarenessMessages(data) {
   }
 }
 function varint(value) {
-  const bytes = [];
+  const bytes2 = [];
   do {
-    bytes.push(Number(value & 127n) | (value > 127n ? 128 : 0));
+    bytes2.push(Number(value & 127n) | (value > 127n ? 128 : 0));
     value >>= 7n;
   } while (value);
-  return bytes;
+  return bytes2;
 }
-function bytesField(number, bytes) {
-  if (bytes.length > MAX_BYTES - 4) throw new Error("Awareness message too large");
-  return [...varint(BigInt(number * 8 + 2)), ...varint(BigInt(bytes.length)), ...bytes];
+function bytesField(number, bytes2) {
+  if (bytes2.length > MAX_BYTES2 - 4) throw new Error("Awareness message too large");
+  return [...varint(BigInt(number * 8 + 2)), ...varint(BigInt(bytes2.length)), ...bytes2];
 }
 function textField(number, text) {
   return bytesField(number, encoder.encode(text));
 }
 function encodeAwarenessMessage(message) {
-  const bytes = [...textField(1, message.roomId), ...textField(2, message.userId)];
+  const bytes2 = [...textField(1, message.roomId), ...textField(2, message.userId)];
   if (message.kind === "broadcast") {
     for (const payload of message.payloads ?? []) {
       const nested = [...textField(1, payload.fieldName), ...textField(2, payload.fieldValue)];
@@ -46712,13 +47156,13 @@ function encodeAwarenessMessage(message) {
           throw new Error("Invalid timestamp");
         nested.push(24, ...varint(BigInt(payload.fieldTimestampMs)));
       }
-      bytes.push(...bytesField(3, new Uint8Array(nested)));
-      if (bytes.length > MAX_BYTES) throw new Error("Awareness message too large");
+      bytes2.push(...bytesField(3, new Uint8Array(nested)));
+      if (bytes2.length > MAX_BYTES2) throw new Error("Awareness message too large");
     }
   }
-  if (bytes.length > MAX_BYTES) throw new Error("Awareness message too large");
+  if (bytes2.length > MAX_BYTES2) throw new Error("Awareness message too large");
   return new Uint8Array(
-    bytesField(message.kind === "broadcast" ? 11 : message.kind === "query" ? 12 : 13, new Uint8Array(bytes))
+    bytesField(message.kind === "broadcast" ? 11 : message.kind === "query" ? 12 : 13, new Uint8Array(bytes2))
   );
 }
 function createHandRaiseControls(audioVideo, options) {
@@ -46740,7 +47184,7 @@ function createHandRaiseControls(audioVideo, options) {
   }
   function send(kind, enabled = raised, timestamp = raisedAt) {
     audioVideo.realtimeSendDataMessage(
-      TOPIC,
+      TOPIC2,
       encodeAwarenessMessage({
         kind,
         roomId: options.roomId,
@@ -46755,7 +47199,7 @@ function createHandRaiseControls(audioVideo, options) {
     } catch {
     }
   }
-  audioVideo.realtimeSubscribeToReceiveDataMessage(TOPIC, (message) => {
+  audioVideo.realtimeSubscribeToReceiveDataMessage(TOPIC2, (message) => {
     if (stopped || message.throttled) return;
     const userId = slackUserIdFromExternalId(message.senderExternalUserId);
     if (!userId || userId === options.localUserId || !message.senderAttendeeId || message.senderAttendeeId.endsWith("#content"))
@@ -46806,7 +47250,7 @@ function createHandRaiseControls(audioVideo, options) {
       clearInterval(broadcastTimer);
       clearInterval(expiryTimer);
       try {
-        audioVideo.realtimeUnsubscribeFromReceiveDataMessage(TOPIC);
+        audioVideo.realtimeUnsubscribeFromReceiveDataMessage(TOPIC2);
       } catch {
       } finally {
         if (active) bestEffort("close");
@@ -46818,14 +47262,14 @@ function createHandRaiseControls(audioVideo, options) {
     }
   };
 }
-var TOPIC, TTL_MS, MAX_BYTES, encoder, decoder;
+var TOPIC2, TTL_MS, MAX_BYTES2, encoder, decoder;
 var init_handRaise = __esm({
   "media/handRaise.ts"() {
     init_define_SLICK_CHANGELOG();
     init_mediaSession();
-    TOPIC = "awareness-sync-channel";
+    TOPIC2 = "awareness-sync-channel";
     TTL_MS = 6e4;
-    MAX_BYTES = 16384;
+    MAX_BYTES2 = 16384;
     encoder = new TextEncoder();
     decoder = new TextDecoder("utf-8", { fatal: true });
   }
@@ -47213,6 +47657,8 @@ async function createChimeMediaSession(options) {
     if (stopped) return;
     stopped = true;
     hands.stop();
+    audioVideo.realtimeUnsubscribeFromReceiveDataMessage(TOPIC);
+    options.callbacks.onHuddleFmEnded?.();
     stopMicWatch();
     stopSpeakers?.();
     stopSpeakers = null;
@@ -47271,6 +47717,11 @@ async function createChimeMediaSession(options) {
     audioVideo.start();
     await started;
     hands.start();
+    audioVideo.realtimeSubscribeToReceiveDataMessage(
+      TOPIC,
+      (message) => options.callbacks.onHuddleFmMessage?.(message)
+    );
+    options.callbacks.onHuddleFmChannel?.((data) => audioVideo.realtimeSendDataMessage(TOPIC, data));
     if (options.startMuted || micMissing) audioVideo.realtimeMuteLocalAudio();
     else audioVideo.realtimeUnmuteLocalAudio();
     if (micMissing) watchForMicrophone();
@@ -47302,6 +47753,7 @@ var init_chimeMedia = __esm({
     init_define_SLICK_CHANGELOG();
     init_chimeSdk();
     init_captions();
+    init_protocol();
     init_chimeVideo();
     init_handRaise();
     init_audioDevices();
@@ -48039,6 +48491,7 @@ var toolbarButtons = {
   pinFullscreen: pin("Full screen"),
   pinSettings: pin("Huddle settings"),
   pinThread: pin("Thread"),
+  pinHuddleFm: pin("HuddleFM"),
   pinTopic: pin("Topic"),
   pinInvite: pin("Invite people")
 };
@@ -48112,6 +48565,30 @@ var settings = {
     type: "boolean",
     label: "Compact participant strip",
     description: "Use a narrower participant strip during screen sharing. Photos stay square and cameras keep their video shape.",
+    default: true
+  },
+  huddleFmCollapsePlayer: {
+    type: "boolean",
+    label: "Shrink HuddleFM's message",
+    description: "Shrink HuddleFM's message in the huddle thread while it's in the huddle bar",
+    default: true
+  },
+  huddleFmHideTile: {
+    type: "boolean",
+    label: "Hide HuddleFM's tile",
+    description: "Leave HuddleFM out of the huddle window's stage. Its screen share in video mode still shows.",
+    default: false
+  },
+  huddleFmHideCaptions: {
+    type: "boolean",
+    label: "Hide captions of HuddleFM's music",
+    description: "Leave them out of the huddle window's captions.",
+    default: true
+  },
+  huddleFmMediaKeys: {
+    type: "boolean",
+    label: "Media keys",
+    description: "Control HuddleFM with your keyboard's media keys, and show its song in your system's media controls",
     default: true
   }
 };
@@ -48318,8 +48795,16 @@ var isModalContainer = (exp) => (exp?.displayName ?? exp?.type?.displayName) ===
 var isClipboardHandler = (exp) => typeof exp === "function" && (exp.displayName === "ClipboardHandler" || exp.name === "ClipboardHandler");
 var isWindowContext = (exp) => exp?.$$typeof === /* @__PURE__ */ Symbol.for("react.context") && exp.displayName === "WindowContext";
 function createSlackThread({
-  Provider,
   Thread,
+  chrome
+}) {
+  return function SlackThread({ channelId, threadTs, view }) {
+    const key = `slick-huddle-thread-${channelId}-${threadTs}`;
+    return /* @__PURE__ */ React.createElement(chrome.view, { view }, /* @__PURE__ */ React.createElement(Thread, { key, channelId, threadTs, serializationKey: key }));
+  };
+}
+function createSlackWindowChrome({
+  Provider,
   Modals,
   Clipboard,
   WindowContext,
@@ -48330,13 +48815,2782 @@ function createSlackThread({
     if (isMainWindow) return null;
     return /* @__PURE__ */ React.createElement(React.Fragment, null, Clipboard ? /* @__PURE__ */ React.createElement(Clipboard, null) : null, windowId ? /* @__PURE__ */ React.createElement(Modals, { windowId }) : null);
   }
-  return function SlackThread({ channelId, threadTs, view }) {
-    const windowRef = React.useMemo(() => new WeakRef(view), [view]);
-    const team = teamId();
-    if (!team) throw new Error("Slack has no team loaded");
-    const key = `slick-huddle-thread-${channelId}-${threadTs}`;
-    return /* @__PURE__ */ React.createElement(Provider, { teamId: team, windowRef, windowLabel: "huddle-slick" }, /* @__PURE__ */ React.createElement(Thread, { key, channelId, threadTs, serializationKey: key }), /* @__PURE__ */ React.createElement(WindowChrome, null));
+  return {
+    view: function SlackWindowView({ view, children }) {
+      const windowRef = React.useMemo(() => new WeakRef(view), [view]);
+      const team = teamId();
+      if (!team) throw new Error("Slack has no team loaded");
+      return /* @__PURE__ */ React.createElement(Provider, { teamId: team, windowRef, windowLabel: "huddle-slick" }, children, /* @__PURE__ */ React.createElement(WindowChrome, null));
+    }
   };
+}
+
+// huddlefm/mod.tsx
+init_define_SLICK_CHANGELOG();
+
+// huddlefm/media-keys.ts
+init_define_SLICK_CHANGELOG();
+var SILENCE_SECONDS = 10;
+var SILENCE_RATE = 3e3;
+function silence() {
+  const samples = SILENCE_RATE * SILENCE_SECONDS;
+  const buffer = new ArrayBuffer(44 + samples);
+  const view = new DataView(buffer);
+  const text = (at, value) => {
+    for (let index = 0; index < value.length; index++) view.setUint8(at + index, value.charCodeAt(index));
+  };
+  text(0, "RIFF");
+  view.setUint32(4, 36 + samples, true);
+  text(8, "WAVE");
+  text(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, SILENCE_RATE, true);
+  view.setUint32(28, SILENCE_RATE, true);
+  view.setUint16(32, 1, true);
+  view.setUint16(34, 8, true);
+  text(36, "data");
+  view.setUint32(40, samples, true);
+  new Uint8Array(buffer, 44).fill(128);
+  return buffer;
+}
+var handled = ["play", "pause", "nexttrack", "previoustrack", "seekto"];
+var MediaKeys = class {
+  constructor(client, report, userName) {
+    this.client = client;
+    this.report = report;
+    this.userName = userName;
+  }
+  client;
+  report;
+  userName;
+  /** the windows the huddle may play in, the one it was last shown in last */
+  windows = /* @__PURE__ */ new Set();
+  /** the song each window shows, so it's only set again for a new one */
+  shown = /* @__PURE__ */ new WeakMap();
+  /** the names of who added songs, looked up once each */
+  names = /* @__PURE__ */ new Map();
+  players = /* @__PURE__ */ new WeakMap();
+  /** takes back the listeners added to each window */
+  listening = /* @__PURE__ */ new Map();
+  unsubscribe;
+  start() {
+    this.unsubscribe ??= this.client.state.subscribe(() => this.update());
+    this.update();
+  }
+  stop() {
+    this.unsubscribe?.();
+    this.unsubscribe = void 0;
+    this.names.clear();
+    for (const win of this.windows) {
+      this.clear(win);
+      this.silence(win, "remove");
+    }
+    this.windows.clear();
+    for (const controller of this.listening.values()) controller.abort();
+    this.listening.clear();
+  }
+  /** A window the huddle is shown in now. */
+  add(win) {
+    const known = this.windows.delete(win);
+    this.windows.add(win);
+    if (!known) {
+      const controller = new AbortController();
+      this.listening.set(win, controller);
+      const { signal } = controller;
+      win.addEventListener(
+        "pagehide",
+        () => {
+          this.windows.delete(win);
+          this.listening.get(win)?.abort();
+          this.listening.delete(win);
+          this.update();
+        },
+        { once: true, signal }
+      );
+      for (const event of ["pointerdown", "keydown"])
+        win.addEventListener(event, () => this.update(), {
+          capture: true,
+          signal
+        });
+    }
+    this.update();
+  }
+  update() {
+    const state = this.client.state.get();
+    const track = state?.nowPlaying;
+    const playing = state?.session.state === "playing";
+    const last = [...this.windows].at(-1);
+    for (const win of this.windows) {
+      const session = win.navigator?.mediaSession;
+      if (!session) continue;
+      if (!state || !track || win !== last) {
+        this.clear(win);
+        this.silence(win, "remove");
+        continue;
+      }
+      this.silence(win, playing ? "play" : "pause");
+      const album = this.album(track);
+      const shown = `${track.id}
+${album}`;
+      if (this.shown.get(win) !== shown) {
+        this.shown.set(win, shown);
+        const { MediaMetadata } = win;
+        session.metadata = new MediaMetadata({
+          title: track.title,
+          artist: track.artist ?? "",
+          album,
+          artwork: track.artwork ? [{ src: track.artwork, sizes: "512x512" }] : []
+        });
+        this.handle(session);
+      }
+      session.playbackState = state.session.state === "playing" ? "playing" : "paused";
+      try {
+        if (track.duration && !track.live)
+          session.setPositionState({
+            duration: track.duration,
+            position: Math.min(track.duration, this.client.position()),
+            playbackRate: 1
+          });
+        else session.setPositionState();
+      } catch {
+      }
+    }
+  }
+  /**
+   * The album line, which the system shows after the artist: a song with no
+   * album says who added it instead, rather than leave a dash after the
+   * artist with nothing after it.
+   */
+  album(track) {
+    if (track.album) return track.album;
+    if (track.automatic) return "Autoplay";
+    const userId = track.addedBy;
+    if (!userId) return "";
+    if (!this.names.has(userId)) {
+      this.names.set(userId, void 0);
+      this.userName(userId).then((name2) => {
+        if (!this.unsubscribe) return this.names.delete(userId);
+        if (!name2) return;
+        this.names.set(userId, name2);
+        this.update();
+      }).catch(() => this.names.delete(userId));
+    }
+    const name = this.names.get(userId);
+    return name ? `Added by ${name}` : "";
+  }
+  handle(session) {
+    const run2 = (command) => this.client.command(command).then(this.report);
+    const actions = {
+      play: () => run2({ type: "resume" }),
+      pause: () => run2({ type: "pause" }),
+      nexttrack: () => run2({ type: "skip" }),
+      previoustrack: () => run2({ type: "previous" }),
+      seekto: (details) => {
+        if (details.seekTime !== void 0 && !details.fastSeek) this.client.seek(details.seekTime).then(this.report);
+      }
+    };
+    for (const action of handled)
+      try {
+        session.setActionHandler(action, actions[action]);
+      } catch {
+      }
+  }
+  /** The silent sound that has the browser send media keys to the window. */
+  silence(win, want) {
+    let player = this.players.get(win);
+    if (want === "remove") {
+      if (!player) return;
+      player.pause();
+      player.remove();
+      win.URL.revokeObjectURL(player.src);
+      this.players.delete(win);
+      return;
+    }
+    if (!player) {
+      const { Blob: Blob2, URL: WindowURL } = win;
+      player = win.document.createElement("audio");
+      player.loop = true;
+      player.src = WindowURL.createObjectURL(new Blob2([silence()], { type: "audio/wav" }));
+      player.hidden = true;
+      win.document.body.append(player);
+      this.players.set(win, player);
+    }
+    if (want === "play" && player.paused)
+      player.play().catch(() => {
+      });
+    else if (want === "pause" && !player.paused) player.pause();
+  }
+  /** Leaves the window's media controls to whatever else plays in it. */
+  clear(win) {
+    const session = win.navigator?.mediaSession;
+    if (!session || !this.shown.has(win)) return;
+    this.shown.delete(win);
+    session.metadata = null;
+    session.playbackState = "none";
+    for (const action of handled)
+      try {
+        session.setActionHandler(action, null);
+      } catch {
+      }
+  }
+};
+
+// huddlefm/panel.tsx
+init_define_SLICK_CHANGELOG();
+
+// huddlefm/format.ts
+init_define_SLICK_CHANGELOG();
+function clock(seconds) {
+  if (seconds === void 0 || !Number.isFinite(seconds)) return "--:--";
+  const whole = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(whole / 3600);
+  const m = Math.floor(whole % 3600 / 60);
+  const s = String(whole % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+}
+function isLink(text) {
+  return /^https?:\/\/\S+$/i.test(text.trim());
+}
+
+// huddlefm/logo.ts
+init_define_SLICK_CHANGELOG();
+var logoUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAYAAAByDd+UAAABM0lEQVR4nL2WvQ6CQAzHy4WRkVGfgM3ExcFnYPIRWNydmd1ZeAQnnsHBhcSNJ8DR0R0HUzzuel9I/SckwF3za3ttAUBSU3RDU3QDMEpQLzmhGjCvs4gLpkmOjDu1k/NjT6kK4ExrbAOlycoY6fP1mOUUaYSgtuqNhtvjehZY25wmq8EGosAhUC2FJhhGBKBHHgL1PjOXKCBV7WPjq9Ht9pvJxvJ8GC9q3dfZ2LRwu96thq51lFz5TdEN2mgLKRjZpq16ryhjAD2dVFGEOqaeHz6TX4u5wihNsMWBqtTJlddZZCyapUF47xVhW/VQni6LOMOaUkreKW2rfqxW2/hzjbigM5zTo6oEwGcOUr0WKp/mFwDfxv8HVKibuaGCGmucULItEPorGKEyOHL9UrhawVfYMm8sGrhQSGkH+AAAAABJRU5ErkJggg==";
+
+// huddlefm/panel.tsx
+init_protocol();
+init_store();
+var SEARCH_DELAY_MS = 300;
+var NOTICE_MS = 5e3;
+var SEEK_STEP = 5;
+var VOLUME_WAIT_MS = 3e3;
+var THUMB = 12;
+var notice = new Store(void 0);
+function say(result) {
+  if (!result.ok) notice.set(result.message ?? "That didn't work.");
+  else if (result.message) notice.set(result.message);
+  return result.ok;
+}
+function useFullText(ref) {
+  React.useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const over = (event) => {
+      const element = event.target?.closest?.("[data-fulltext]");
+      if (!element || !root.contains(element)) return;
+      const cut = element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight;
+      element.title = cut ? element.textContent ?? "" : "";
+    };
+    root.addEventListener("mouseover", over);
+    return () => root.removeEventListener("mouseover", over);
+  });
+}
+function can(you, capability) {
+  return Boolean(you?.capabilities.includes(capability));
+}
+var abilities = {
+  add: "add songs",
+  "add-bulk": "add albums and playlists",
+  "vote-skip": "vote to skip",
+  skip: "skip songs or seek",
+  pause: "pause or resume",
+  volume: "change the volume",
+  "manage-queue": "reorder the queue",
+  clear: "clear the queue",
+  "end-session": "end the session"
+};
+function usePermission(platform, capability) {
+  const you = platform.client.you.use();
+  const state = platform.client.state.use();
+  const hostId = state?.session.hostId ?? "";
+  const host = platform.useUserName(hostId);
+  const self2 = platform.selfUserId();
+  const capabilities = [capability].flat();
+  const allowed = !you || capabilities.some((each) => can(you, each));
+  const ability = abilities[capabilities.at(-1) ?? ""] ?? "do that";
+  const why = allowed ? void 0 : self2 && state && !state.participants.includes(self2) ? "HuddleFM doesn't see you in the huddle yet." : hostId && hostId !== self2 ? `Ask ${host} to let you ${ability}.` : `You can't ${ability} in this session.`;
+  return { allowed, why };
+}
+function guarded(platform, permission, command) {
+  if (!permission.allowed) {
+    notice.set(permission.why);
+    return Promise.resolve(false);
+  }
+  return run(platform, command);
+}
+function run(platform, command) {
+  return platform.client.command(command).then(say);
+}
+var NEXT = ["skip", "vote-skip"];
+function useNextLabel(platform) {
+  const you = platform.client.you.use();
+  return you && !can(you, "skip") && can(you, "vote-skip") ? "Vote to skip" : "Next";
+}
+function SkipVotes({ platform }) {
+  const state = platform.client.state.use();
+  const votes = skipVoteCount(state?.session.skipVotes, platform.selfUserId());
+  if (!votes) return null;
+  return /* @__PURE__ */ React.createElement(
+    platform.kit.Tooltip,
+    {
+      tip: `${votes.count} of ${votes.needed} votes to skip${votes.mine ? ", with yours" : ""}`,
+      delay: 300
+    },
+    /* @__PURE__ */ React.createElement("span", { className: `huddlefm-votes${votes.mine ? " huddlefm-votes--mine" : ""}` }, votes.text)
+  );
+}
+function Artwork(props) {
+  const { track, size } = props;
+  const [failed, setFailed] = React.useState(false);
+  React.useEffect(() => setFailed(false), [track?.artwork]);
+  return track?.artwork && !failed ? /* @__PURE__ */ React.createElement(
+    "img",
+    {
+      className: "huddlefm-artwork",
+      src: track.artwork,
+      alt: "",
+      width: size,
+      height: size,
+      onError: () => setFailed(true)
+    }
+  ) : /* @__PURE__ */ React.createElement("span", { className: "huddlefm-artwork huddlefm-artwork--blank", style: { width: size, height: size } }, /* @__PURE__ */ React.createElement(props.platform.kit.Icon, { name: "music", size: Math.round(size / 2) }));
+}
+function AddedBy({ platform, track }) {
+  const name = platform.useUserName(track.addedBy ?? "");
+  if (track.automatic) return /* @__PURE__ */ React.createElement(React.Fragment, null, "Autoplay");
+  if (!track.addedBy) return null;
+  return /* @__PURE__ */ React.createElement("span", { className: "huddlefm-added" }, /* @__PURE__ */ React.createElement(platform.kit.Avatar, { userId: track.addedBy, size: 16 }), name);
+}
+function PlayButton({ platform, playing }) {
+  const label = playing ? "Pause" : "Play";
+  const permission = usePermission(platform, "pause");
+  return /* @__PURE__ */ React.createElement(platform.kit.Tooltip, { tip: tip(label, permission.why), delay: 300 }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: `huddlefm-plain huddlefm-play${permission.allowed ? "" : " huddlefm-off"}`,
+      "aria-label": label,
+      "aria-pressed": playing,
+      "aria-disabled": !permission.allowed,
+      onClick: () => guarded(platform, permission, { type: "toggle" })
+    },
+    /* @__PURE__ */ React.createElement(platform.kit.Icon, { name: playing ? "pause-filled" : "play-filled", size: 16 })
+  ));
+}
+function tip(label, why) {
+  return why ? `${label}: ${why}` : label;
+}
+function Control(props) {
+  const { platform } = props;
+  const permission = usePermission(platform, props.capability);
+  return /* @__PURE__ */ React.createElement(
+    platform.kit.IconButton,
+    {
+      label: props.label,
+      tip: tip(props.label, permission.why),
+      icon: props.icon,
+      size: props.size,
+      className: props.className,
+      disabled: !permission.allowed,
+      onClick: () => {
+        if (!permission.allowed) notice.set(permission.why);
+        else if (props.onClick) props.onClick();
+        else run(platform, props.command);
+      }
+    }
+  );
+}
+function PlayerBar(props) {
+  const { platform } = props;
+  const { Icon: Icon2, Tooltip, IconButton } = platform.kit;
+  const state = platform.client.state.use();
+  const ref = React.useRef(null);
+  useFullText(ref);
+  const track = state?.nowPlaying;
+  const playing = state?.session.state === "playing";
+  const pause = usePermission(platform, "pause");
+  const skip = usePermission(platform, NEXT);
+  const next = useNextLabel(platform);
+  const label = track ? `${track.title}${track.artist ? ` by ${track.artist}` : ""}` : "HuddleFM";
+  const runHere = (permission, command) => guarded(platform, permission, command).then((ok) => {
+    if (props.expanded) return;
+    if (ok) notice.set(void 0);
+    else if (ref.current) props.open(ref.current);
+  });
+  if (!state || props.compact)
+    return /* @__PURE__ */ React.createElement(Tooltip, { tip: state ? label : "HuddleFM", delay: 300 }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: ["huddlefm-plain", props.className, state && props.onClassName].filter(Boolean).join(" "),
+        "aria-label": state ? `HuddleFM: ${label}` : "HuddleFM",
+        "aria-haspopup": "dialog",
+        "aria-expanded": props.expanded,
+        onClick: (event) => props.open(event.currentTarget)
+      },
+      /* @__PURE__ */ React.createElement(Icon2, { name: "music", size: 20 })
+    ));
+  return /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      ref,
+      className: [props.className, props.expanded && props.onClassName, "huddlefm-bar"].filter(Boolean).join(" "),
+      style: { width: "auto" }
+    },
+    /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: "huddlefm-plain huddlefm-bar__song",
+        "aria-label": `HuddleFM: ${label}`,
+        "aria-haspopup": "dialog",
+        "aria-expanded": props.expanded,
+        onClick: (event) => props.open(event.currentTarget)
+      },
+      /* @__PURE__ */ React.createElement(Artwork, { platform, track, size: 28 }),
+      /* @__PURE__ */ React.createElement("span", { className: "huddlefm-bar__text" }, /* @__PURE__ */ React.createElement("span", { className: "huddlefm-bar__title", "data-fulltext": true }, track ? track.title : "Nothing playing"), /* @__PURE__ */ React.createElement("span", { className: "huddlefm-bar__artist", "data-fulltext": true }, track ? track.artist : "Add a song"))
+    ),
+    track && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
+      IconButton,
+      {
+        label: playing ? "Pause" : "Play",
+        tip: tip(playing ? "Pause" : "Play", pause.why),
+        icon: playing ? "pause-filled" : "play-filled",
+        size: "small",
+        className: "huddlefm-bar__control",
+        disabled: !pause.allowed,
+        onClick: () => runHere(pause, { type: "toggle" })
+      }
+    ), /* @__PURE__ */ React.createElement(
+      IconButton,
+      {
+        label: next,
+        tip: tip(next, skip.why),
+        icon: "next-filled",
+        size: "small",
+        className: "huddlefm-bar__control",
+        disabled: !skip.allowed,
+        onClick: () => runHere(skip, { type: "skip" })
+      }
+    ), /* @__PURE__ */ React.createElement(SkipVotes, { platform }))
+  );
+}
+function Panel({ platform }) {
+  const { client, kit } = platform;
+  const root = React.useRef(null);
+  useFullText(root);
+  const state = client.state.use();
+  const you = client.you.use();
+  const presence = client.presence.use();
+  const problem = notice.use();
+  const [view, setView] = React.useState("main");
+  const [tab, setTab] = React.useState("queue");
+  const sessionId = state?.session.id;
+  React.useEffect(() => setView("main"), [sessionId]);
+  const discoverable = state?.session.mode === "music" && can(you, "add");
+  React.useEffect(() => {
+    if (!discoverable) setView((shown) => shown === "discover" ? "main" : shown);
+  }, [discoverable]);
+  const lyrical = Boolean(state?.nowPlaying && !state.nowPlaying.live && state.session.mode === "music");
+  React.useEffect(() => {
+    if (!problem) return;
+    const timer = setTimeout(() => notice.set(void 0), NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [problem]);
+  const body = !state ? /* @__PURE__ */ React.createElement(Start, { platform, presence }) : view === "settings" ? /* @__PURE__ */ React.createElement(Settings, { platform, state, you, back: () => setView("main"), end: () => setView("end") }) : view === "end" ? /* @__PURE__ */ React.createElement(EndSession, { platform, back: () => setView("settings") }) : view === "load" ? /* @__PURE__ */ React.createElement(LoadSave, { platform, back: () => setView("main") }) : view === "discover" ? /* @__PURE__ */ React.createElement(Discover, { platform, back: () => setView("main") }) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
+    NowPlaying,
+    {
+      platform,
+      state,
+      openSettings: () => setView("settings"),
+      openSaves: () => setView("load")
+    }
+  ), /* @__PURE__ */ React.createElement(
+    Search,
+    {
+      platform,
+      you,
+      openDiscover: discoverable ? () => setView("discover") : void 0
+    }
+  ), lyrical ? /* @__PURE__ */ React.createElement(
+    kit.Tabs,
+    {
+      label: "Up next and lyrics",
+      current: tab,
+      onChange: (id2) => setTab(id2 === "lyrics" ? "lyrics" : "queue"),
+      tabs: [
+        {
+          id: "queue",
+          title: "Up next",
+          content: /* @__PURE__ */ React.createElement(Queue, { platform, state, you, inTab: true })
+        },
+        {
+          id: "lyrics",
+          title: "Lyrics",
+          content: /* @__PURE__ */ React.createElement(Lyrics, { platform, state })
+        }
+      ]
+    }
+  ) : /* @__PURE__ */ React.createElement(Queue, { platform, state, you }));
+  return /* @__PURE__ */ React.createElement("div", { className: "huddlefm-panel", ref: root }, problem && /* @__PURE__ */ React.createElement(kit.Alert, null, problem), body);
+}
+function Start(props) {
+  const { platform, presence } = props;
+  const { kit, huddleFM } = platform;
+  const chosen = huddleFM?.useChosen();
+  const [users, setUsers] = React.useState();
+  const [starting, setStarting] = React.useState(false);
+  const [problem, setProblem] = React.useState();
+  const waiting = presence === "waiting";
+  React.useEffect(() => {
+    if (!waiting || !huddleFM) return;
+    let current = true;
+    huddleFM.find().then((found) => {
+      if (!current) return;
+      setUsers(found);
+      if (!chosen && found.length === 1 && found[0]) huddleFM.choose(found[0].id);
+    });
+    return () => {
+      current = false;
+    };
+  }, [waiting, huddleFM, chosen]);
+  const text = presence === "incompatible" ? "This HuddleFM needs a newer version of the plugin." : presence === "offline" ? "Join a huddle to play music in it." : "HuddleFM isn't in this huddle.";
+  const options = [
+    ...users ?? [],
+    ...chosen && users && !users.some((user) => user.id === chosen) ? [{ id: chosen, name: chosen }] : []
+  ];
+  return /* @__PURE__ */ React.createElement("div", { className: "huddlefm-start" }, /* @__PURE__ */ React.createElement("img", { src: logoUrl, alt: "", width: 56, height: 56 }), /* @__PURE__ */ React.createElement("p", null, text), problem && /* @__PURE__ */ React.createElement(kit.Alert, null, problem), waiting && huddleFM && /* @__PURE__ */ React.createElement(React.Fragment, null, options.length > 1 && /* @__PURE__ */ React.createElement("div", { className: "huddlefm-start__user" }, /* @__PURE__ */ React.createElement(
+    kit.Select,
+    {
+      id: "huddlefm-user",
+      label: "Which HuddleFM",
+      options: [
+        ...chosen ? [] : [{ value: "", label: "Choose HuddleFM\u2026" }],
+        ...options.map((user) => ({
+          value: user.id,
+          label: user.name
+        }))
+      ],
+      value: chosen ?? "",
+      onChange: (id2) => id2 && huddleFM.choose(id2)
+    }
+  ), /* @__PURE__ */ React.createElement(kit.Hint, null, "More than one user is named HuddleFM.")), users && !options.length && /* @__PURE__ */ React.createElement(kit.Alert, null, "Couldn't find a user named HuddleFM. Invite it with the huddle's Invite people."), /* @__PURE__ */ React.createElement(
+    kit.Button,
+    {
+      type: "primary",
+      size: "small",
+      disabled: starting || !chosen,
+      onClick: async () => {
+        setStarting(true);
+        setProblem(void 0);
+        const ok = await huddleFM.start();
+        setStarting(false);
+        if (!ok) setProblem("Couldn't invite HuddleFM. Invite it with the huddle's Invite people.");
+      }
+    },
+    starting ? "Starting\u2026" : "Start HuddleFM"
+  )));
+}
+function NowPlaying(props) {
+  const { platform, state } = props;
+  const { kit } = platform;
+  const track = state.nowPlaying;
+  const playing = state.session.state === "playing";
+  const add = usePermission(platform, "add");
+  const next = useNextLabel(platform);
+  const playSomething = usePermission(platform, state.session.mode === "video" ? "add" : "configure-settings");
+  const idle = !track && !state.queue.length;
+  return /* @__PURE__ */ React.createElement("section", { className: "huddlefm-now" }, /* @__PURE__ */ React.createElement("div", { className: "huddlefm-now__top" }, /* @__PURE__ */ React.createElement(Artwork, { platform, track, size: 64 }), /* @__PURE__ */ React.createElement("div", { className: "huddlefm-now__text" }, /* @__PURE__ */ React.createElement("div", { className: "huddlefm-now__title", "data-fulltext": true }, track ? track.title : "Nothing playing"), /* @__PURE__ */ React.createElement("div", { className: "huddlefm-now__artist", "data-fulltext": true }, track ? track.artist : add.allowed ? "Search below to add a song" : "Waiting for someone to add a song"), idle && add.allowed && /* @__PURE__ */ React.createElement("div", { className: "huddlefm-now__start" }, state.session.mode !== "video" && playSomething.allowed && /* @__PURE__ */ React.createElement(kit.Button, { type: "primary", size: "small", onClick: () => run(platform, { type: "play_something" }) }, "Play something"), /* @__PURE__ */ React.createElement(kit.Button, { type: "outline", size: "small", onClick: props.openSaves }, "Load a saved session")), track && /* @__PURE__ */ React.createElement("div", { className: "huddlefm-now__meta" }, /* @__PURE__ */ React.createElement(AddedBy, { platform, track }))), /* @__PURE__ */ React.createElement(kit.IconButton, { label: "Settings", icon: "settings", onClick: props.openSettings })), state.session.communism ? /* @__PURE__ */ React.createElement("div", { className: "huddlefm-host" }, /* @__PURE__ */ React.createElement("span", null, "\u262D Communism mode: everyone can do everything.")) : !state.session.hostId && /* @__PURE__ */ React.createElement("div", { className: "huddlefm-host" }, /* @__PURE__ */ React.createElement("span", null, "Nobody is host right now."), /* @__PURE__ */ React.createElement(kit.Button, { type: "outline", size: "small", onClick: () => run(platform, { type: "claim_host" }) }, "Take over")), track && /* @__PURE__ */ React.createElement(Progress, { platform, track }), /* @__PURE__ */ React.createElement("div", { className: "huddlefm-controls" }, /* @__PURE__ */ React.createElement(
+    Control,
+    {
+      platform,
+      label: "Previous",
+      icon: "previous-filled",
+      capability: "skip",
+      command: { type: "previous" }
+    }
+  ), /* @__PURE__ */ React.createElement(PlayButton, { platform, playing }), /* @__PURE__ */ React.createElement(Control, { platform, label: next, icon: "next-filled", capability: NEXT, command: { type: "skip" } }), /* @__PURE__ */ React.createElement(SkipVotes, { platform }), /* @__PURE__ */ React.createElement(Volume, { platform, volume: state.session.volume })));
+}
+function Progress({ platform, track }) {
+  const { client } = platform;
+  const playing = client.state.use()?.session.state === "playing";
+  const [, tick] = React.useReducer((n) => n + 1, 0);
+  React.useEffect(() => {
+    if (!playing) return;
+    const timer = setInterval(tick, 250);
+    return () => clearInterval(timer);
+  }, [playing]);
+  const [held, setHeld] = React.useState();
+  const known = Boolean(track.duration) && !track.live;
+  const duration = Math.max(1, Math.round(track.duration ?? 0));
+  const position = held ?? (known ? Math.min(duration, client.position()) : client.position());
+  const permission = usePermission(platform, "skip");
+  const commit = () => {
+    if (held === void 0) return;
+    const target = Math.min(duration - 1, Math.max(0, held));
+    setHeld(void 0);
+    client.seek(target).then(say);
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "huddlefm-progress" }, /* @__PURE__ */ React.createElement("span", { className: "huddlefm-progress__time" }, clock(position)), !known ? /* @__PURE__ */ React.createElement("span", { className: "huddlefm-progress__live" }, track.live ? "Live" : "") : /* @__PURE__ */ React.createElement(
+    Slider,
+    {
+      platform,
+      className: "huddlefm-progress__slider",
+      label: `Seek, ${clock(position)} of ${clock(duration)}`,
+      why: permission.why,
+      value: position,
+      min: 0,
+      max: duration,
+      keyStep: SEEK_STEP,
+      onChange: setHeld,
+      onCommit: commit,
+      preview: clock
+    }
+  ), /* @__PURE__ */ React.createElement("span", { className: "huddlefm-progress__time" }, known ? clock(track.duration) : ""));
+}
+function Slider(props) {
+  const { value, min, max, keyStep, onChange, onCommit, why } = props;
+  const fill = max > min ? (value - min) / (max - min) * 100 : 0;
+  const steps = {
+    ArrowLeft: -1,
+    ArrowDown: -1,
+    ArrowRight: 1,
+    ArrowUp: 1
+  };
+  const input = React.useRef(null);
+  const commit = React.useRef(onCommit);
+  commit.current = onCommit;
+  const drag = React.useRef({ count: 0, active: false, committed: 0 });
+  const fire = React.useCallback(() => {
+    const current = drag.current;
+    if (current.count && current.committed === current.count) return;
+    current.committed = current.count;
+    commit.current();
+  }, []);
+  React.useEffect(() => {
+    const element = input.current;
+    const win = element?.ownerDocument.defaultView;
+    if (!element || !win) return;
+    const changed = () => fire();
+    const released = () => {
+      if (!drag.current.active) return;
+      drag.current.active = false;
+      fire();
+    };
+    element.addEventListener("change", changed);
+    win.addEventListener("pointerup", released, true);
+    win.addEventListener("pointercancel", released, true);
+    return () => {
+      element.removeEventListener("change", changed);
+      win.removeEventListener("pointerup", released, true);
+      win.removeEventListener("pointercancel", released, true);
+    };
+  }, [fire]);
+  const onKeyDown = (event) => {
+    const by = steps[event.key];
+    if (!by) return;
+    event.preventDefault();
+    onChange(Math.min(max, Math.max(min, value + by * keyStep)));
+  };
+  const [hover, setHover] = React.useState();
+  const hovering = hover !== void 0;
+  React.useEffect(() => {
+    const element = input.current;
+    const win = element?.ownerDocument.defaultView;
+    if (!hovering || !element || !win) return;
+    const away = (event) => {
+      if (event.type !== "pointermove" || event.target !== element) setHover(void 0);
+    };
+    win.addEventListener("pointermove", away, true);
+    win.addEventListener("blur", away);
+    element.ownerDocument.addEventListener("pointerleave", away);
+    return () => {
+      win.removeEventListener("pointermove", away, true);
+      win.removeEventListener("blur", away);
+      element.ownerDocument.removeEventListener("pointerleave", away);
+    };
+  }, [hovering]);
+  const point = (event) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const share = (event.clientX - box.left - THUMB / 2) / (box.width - THUMB);
+    setHover(Math.min(1, Math.max(0, share)));
+  };
+  const slider = /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "range",
+      className: "huddlefm-slider",
+      "aria-label": why ? `${props.label}. ${why}` : props.label,
+      value: Math.round(value),
+      min,
+      max,
+      step: 1,
+      disabled: Boolean(why),
+      style: { "--huddlefm-fill": `${fill}%` },
+      ref: input,
+      onChange: (event) => onChange(Number(event.currentTarget.value)),
+      onKeyDown,
+      onKeyUp: (event) => {
+        if (steps[event.key]) onCommit();
+      },
+      onPointerDown: () => {
+        drag.current.count++;
+        drag.current.active = true;
+      },
+      onPointerMove: props.preview && !why ? point : void 0,
+      onPointerLeave: () => setHover(void 0)
+    }
+  );
+  return /* @__PURE__ */ React.createElement("span", { className: `huddlefm-slider-wrap ${props.className ?? ""}` }, why ? /* @__PURE__ */ React.createElement(props.platform.kit.Tooltip, { tip: why, delay: 300 }, /* @__PURE__ */ React.createElement("span", { className: "huddlefm-off" }, slider)) : slider, props.preview && hover !== void 0 && !why && /* @__PURE__ */ React.createElement(
+    "span",
+    {
+      className: "huddlefm-slider__preview",
+      style: {
+        // kept within the bar, as the panel would scroll sideways for it
+        left: `clamp(24px, calc(${THUMB / 2}px + (100% - ${THUMB}px) * ${hover}), calc(100% - 24px))`
+      },
+      "aria-hidden": true
+    },
+    props.preview(min + hover * (max - min))
+  ));
+}
+function Volume({ platform, volume }) {
+  const [held, setHeld] = React.useState();
+  const [sent, setSent] = React.useState();
+  const permission = usePermission(platform, "volume");
+  const latest = React.useRef(0);
+  React.useEffect(() => {
+    if (volume === sent) setSent(void 0);
+  }, [volume, sent]);
+  const value = held ?? sent ?? volume;
+  const commit = () => {
+    if (held === void 0) return;
+    const percent = held;
+    setHeld(void 0);
+    if (percent === (sent ?? volume)) return;
+    const ticket = ++latest.current;
+    const settle = () => {
+      if (latest.current === ticket) setSent(void 0);
+    };
+    setSent(percent);
+    platform.client.command({ type: "volume", percent }).then((result) => {
+      if (!say(result)) return settle();
+      setTimeout(settle, VOLUME_WAIT_MS);
+    });
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "huddlefm-volume" }, /* @__PURE__ */ React.createElement(platform.kit.Icon, { name: value === 0 ? "sound-off" : "sound", size: 16 }), /* @__PURE__ */ React.createElement(
+    Slider,
+    {
+      platform,
+      className: "huddlefm-volume__slider",
+      label: `Volume, ${Math.round(value)}%`,
+      why: permission.why,
+      value,
+      min: 0,
+      max: 100,
+      keyStep: 5,
+      onChange: setHeld,
+      onCommit: commit
+    }
+  ));
+}
+function Search(props) {
+  const { platform, you } = props;
+  const { client, kit } = platform;
+  const allowed = can(you, "add") || can(you, "add-bulk");
+  const permission = usePermission(platform, "add");
+  const [query, setQuery] = React.useState("");
+  const [source, setSource] = React.useState("youtube");
+  const [results, setResults] = React.useState([]);
+  const [choices, setChoices] = React.useState();
+  const [searching, setSearching] = React.useState(false);
+  const [resultsFor, setResultsFor] = React.useState("");
+  const [linkNeeded, setLinkNeeded] = React.useState(false);
+  const latest = React.useRef(0);
+  const jellyfin = source === "jellyfin" && you?.jellyfin === true;
+  React.useEffect(() => {
+    const text = query.trim();
+    const ticket = ++latest.current;
+    setChoices(void 0);
+    setLinkNeeded(false);
+    if (!text || isLink(text)) {
+      setResults([]);
+      setSearching(false);
+      return;
+    }
+    setSearching(true);
+    const timer = setTimeout(() => {
+      client.command({
+        type: "search",
+        query: text,
+        ...jellyfin ? { source: "jellyfin" } : {}
+      }).then((result) => {
+        if (ticket !== latest.current) return;
+        setSearching(false);
+        if (!say(result)) return;
+        setResultsFor(text);
+        setResults(Array.isArray(result.results) ? result.results : []);
+      });
+    }, SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [query, client, jellyfin]);
+  const done = () => {
+    setQuery("");
+    setResults([]);
+    setChoices(void 0);
+  };
+  const add = (command) => client.command({ type: "add", ...command }).then((result) => {
+    if (result.linkNeeded) setLinkNeeded(true);
+    if (!say(result)) return;
+    if (Array.isArray(result.choices)) {
+      setChoices(result.choices);
+      return;
+    }
+    done();
+  });
+  if (!allowed)
+    return you ? /* @__PURE__ */ React.createElement("section", { className: "huddlefm-search" }, /* @__PURE__ */ React.createElement(kit.Hint, null, permission.why)) : null;
+  const shown = choices ?? results;
+  return /* @__PURE__ */ React.createElement("section", { className: "huddlefm-search" }, /* @__PURE__ */ React.createElement("div", { className: "huddlefm-search__row" }, /* @__PURE__ */ React.createElement(
+    kit.TextInput,
+    {
+      value: query,
+      onChange: setQuery,
+      placeholder: jellyfin ? "Search your Jellyfin" : "Search, or paste a link",
+      onKeyDown: (event) => {
+        if (event.key === "Escape" && (query || choices)) {
+          event.stopPropagation();
+          done();
+          return;
+        }
+        if (event.key !== "Enter") return;
+        const text = query.trim();
+        if (isLink(text)) add({ reference: text });
+        else if (shown[0] && (choices || resultsFor === text)) add({ reference: shown[0].reference });
+      }
+    }
+  ), props.openDiscover && /* @__PURE__ */ React.createElement(kit.IconButton, { label: "Recommendations and recent songs", icon: SPARKLE_ICON, onClick: props.openDiscover })), you?.jellyfin && /* @__PURE__ */ React.createElement("div", { className: "huddlefm-sources" }, [
+    ["youtube", "YouTube"],
+    ["jellyfin", "Jellyfin"]
+  ].map(([value, label]) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: value,
+      type: "button",
+      "aria-pressed": source === value,
+      "aria-label": `Search ${label}`,
+      className: `huddlefm-plain huddlefm-source${source === value ? " huddlefm-source--on" : ""}`,
+      onClick: () => setSource(value)
+    },
+    label
+  ))), linkNeeded && platform.openSlackSettings && /* @__PURE__ */ React.createElement("div", { className: "huddlefm-search__link" }, /* @__PURE__ */ React.createElement(kit.Button, { type: "outline", size: "small", onClick: () => openSlack(platform, "you") }, "Link Jellyfin in Slack")), searching && /* @__PURE__ */ React.createElement(kit.Hint, null, "Searching\u2026"), shown.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "huddlefm-results" }, choices && /* @__PURE__ */ React.createElement("li", { className: "huddlefm-results__heading" }, "Pick one to add"), shown.map((result) => /* @__PURE__ */ React.createElement("li", { key: result.reference }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: "huddlefm-plain huddlefm-result",
+      onClick: () => add({ reference: result.reference })
+    },
+    /* @__PURE__ */ React.createElement("span", { className: "huddlefm-result__label", "data-fulltext": true }, result.label),
+    /* @__PURE__ */ React.createElement(kit.Icon, { name: "plus", size: 16 })
+  )))));
+}
+var SPARKLE_ICON = "sparkles";
+function Discover(props) {
+  const { platform } = props;
+  const { client, kit } = platform;
+  const [tab, setTab] = React.useState("recommended");
+  const [lists, setLists] = React.useState();
+  const [added, setAdded] = React.useState(/* @__PURE__ */ new Set());
+  const [adding, setAdding] = React.useState(/* @__PURE__ */ new Set());
+  React.useEffect(() => {
+    let current = true;
+    client.command({ type: "suggestions" }).then((result) => {
+      if (!current) return;
+      if (!say(result)) return props.back();
+      const recommended = Array.isArray(result.recommended) ? result.recommended : [];
+      setLists({
+        recommended: recommended.filter((item) => item.group !== "Discover"),
+        recent: Array.isArray(result.recent) ? result.recent : [],
+        discover: recommended.filter((item) => item.group === "Discover")
+      });
+    });
+    return () => {
+      current = false;
+    };
+  }, [client]);
+  const add = async (kind, item) => {
+    const key = `${kind}:${item.id}`;
+    if (adding.has(key) || added.has(key)) return;
+    setAdding((keys) => new Set(keys).add(key));
+    const result = await client.command({
+      type: "add",
+      [kind === "recent" ? "recent" : "recommend"]: item.id
+    });
+    setAdding((keys) => {
+      const next = new Set(keys);
+      next.delete(key);
+      return next;
+    });
+    if (say(result)) setAdded((keys) => new Set(keys).add(key));
+  };
+  const empty = {
+    recommended: "Nothing to recommend yet. Add some songs, and HuddleFM learns what you like.",
+    recent: "Songs you add show up here.",
+    discover: "Nothing new to try yet. Add some songs, and HuddleFM finds more."
+  };
+  const list = (kind) => {
+    if (!lists) return /* @__PURE__ */ React.createElement(kit.Hint, null, "Finding songs\u2026");
+    const items = lists[kind];
+    if (!items.length) return /* @__PURE__ */ React.createElement("p", { className: "huddlefm-discover__empty" }, empty[kind]);
+    return /* @__PURE__ */ React.createElement("ul", { className: "huddlefm-discover__list" }, items.map((item) => {
+      const key = `${kind}:${item.id}`;
+      const done = added.has(key);
+      return /* @__PURE__ */ React.createElement("li", { key }, /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          className: "huddlefm-plain huddlefm-result",
+          disabled: done || adding.has(key),
+          "aria-label": `${done ? "Added" : "Add"} ${item.title}${item.artist ? ` by ${item.artist}` : ""}`,
+          onClick: () => add(kind, item)
+        },
+        /* @__PURE__ */ React.createElement(Artwork, { platform, track: item, size: 36 }),
+        /* @__PURE__ */ React.createElement("span", { className: "huddlefm-result__label" }, /* @__PURE__ */ React.createElement("span", { className: "huddlefm-result__title", "data-fulltext": true }, item.title), item.artist && /* @__PURE__ */ React.createElement("span", { className: "huddlefm-result__artist", "data-fulltext": true }, item.artist)),
+        /* @__PURE__ */ React.createElement(kit.Icon, { name: done ? "check" : "plus", size: 16 })
+      ));
+    }));
+  };
+  return /* @__PURE__ */ React.createElement("section", { className: "huddlefm-discover" }, /* @__PURE__ */ React.createElement("header", { className: "huddlefm-settings__header" }, /* @__PURE__ */ React.createElement(kit.IconButton, { label: "Back", icon: "arrow-left", onClick: props.back }), /* @__PURE__ */ React.createElement("span", null, "Find something to play")), /* @__PURE__ */ React.createElement(
+    kit.Tabs,
+    {
+      label: "Recommendations and recent songs",
+      current: tab,
+      onChange: (id2) => setTab(id2),
+      tabs: [
+        {
+          id: "recommended",
+          title: "Recommended",
+          content: list("recommended")
+        },
+        { id: "recent", title: "Recently added", content: list("recent") },
+        { id: "discover", title: "Discover", content: list("discover") }
+      ]
+    }
+  ));
+}
+function openSlack(platform, tab) {
+  return platform.openSlackSettings?.(tab).then((opened) => {
+    if (!opened) notice.set("Couldn't open Slack's settings. Use Settings on HuddleFM's message.");
+  });
+}
+function Queue(props) {
+  const { platform, state, you } = props;
+  const { kit } = platform;
+  const queued = state.queueLength ?? state.queue.length;
+  const manage = can(you, "manage-queue");
+  const self2 = platform.selfUserId();
+  const [dragged, setDragged] = React.useState();
+  const [gap, setGap] = React.useState();
+  const playNow = async (track, index) => {
+    if (track.status === "failed") {
+      notice.set(`${track.title} couldn't be downloaded.`);
+      return;
+    }
+    if (index > 0 && !await run(platform, { type: "move", trackId: track.id, position: 1 })) return;
+    if (track.status && track.status !== "ready") {
+      notice.set(`${track.title} is still downloading, so it plays next.`);
+      return;
+    }
+    run(platform, { type: "skip" });
+  };
+  const gapAt = (event, index) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    return event.clientY < box.top + box.height / 2 ? index : index + 1;
+  };
+  const from = dragged ? state.queue.findIndex((track) => track.id === dragged) : -1;
+  const shownGap = gap === from || gap === from + 1 ? void 0 : gap;
+  const drop = () => {
+    const trackId = dragged;
+    const to = gap;
+    setDragged(void 0);
+    setGap(void 0);
+    if (!trackId || to === void 0) return;
+    if (from < 0 || to === from || to === from + 1) return;
+    const position = to > from ? to : to + 1;
+    run(platform, { type: "move", trackId, position });
+  };
+  return /* @__PURE__ */ React.createElement("section", { className: "huddlefm-queue" }, /* @__PURE__ */ React.createElement("header", { className: "huddlefm-queue__header" }, /* @__PURE__ */ React.createElement("span", null, queued ? `${props.inTab ? "" : "Up next \xB7 "}${queued === 1 ? "1 song" : `${queued} songs`}${state.session.queueLimit ? ` of ${state.session.queueLimit}` : ""}` : "Nothing up next"), state.queue.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "huddlefm-queue__actions" }, /* @__PURE__ */ React.createElement(
+    Control,
+    {
+      platform,
+      label: "Shuffle",
+      icon: "shuffle",
+      size: "small",
+      capability: "manage-queue",
+      command: { type: "shuffle" }
+    }
+  ), /* @__PURE__ */ React.createElement(
+    Control,
+    {
+      platform,
+      label: "Clear queue",
+      icon: "trash",
+      size: "small",
+      capability: "clear",
+      command: { type: "clear" },
+      onClick: async () => {
+        if (await kit.confirm({
+          title: "Clear the queue?",
+          body: queued === 1 ? "This removes the song waiting to play." : `This removes all ${queued} songs waiting to play.`,
+          confirmText: "Clear",
+          danger: true
+        }))
+          run(platform, { type: "clear" });
+      }
+    }
+  ))), /* @__PURE__ */ React.createElement("ol", { className: "huddlefm-queue__list" }, state.queue.map((track, index) => {
+    const last = queued - 1;
+    const move = (position) => () => run(platform, { type: "move", trackId: track.id, position });
+    const moves = manage ? [
+      index > 0 && { label: "Move to start", onClick: move(1) },
+      index > 0 && { label: "Move up", onClick: move(index) },
+      index < last && {
+        label: "Move down",
+        onClick: move(index + 2)
+      },
+      index < last && {
+        label: "Move to end",
+        onClick: move(last + 1)
+      }
+    ].filter((item) => item !== false) : [];
+    const removable = manage || track.addedBy === self2;
+    const first = [
+      ...manage && can(you, "skip") ? [{ label: "Play now", onClick: () => playNow(track, index) }] : [],
+      ...track.automatic && can(you, "add") ? [
+        {
+          label: "Add to queue",
+          onClick: () => run(platform, { type: "keep", trackId: track.id })
+        }
+      ] : []
+    ];
+    const items = [first, moves].filter((group) => group.length).flatMap((group, at) => at ? [{ separator: true }, ...group] : group);
+    if (removable && items.length) items.push({ separator: true });
+    items.push(
+      ...removable ? [
+        {
+          label: "Remove from queue",
+          danger: true,
+          onClick: () => run(platform, { type: "remove", trackId: track.id })
+        }
+      ] : []
+    );
+    const playable = manage && can(you, "skip");
+    return /* @__PURE__ */ React.createElement(
+      "li",
+      {
+        key: track.id,
+        className: [
+          "huddlefm-track",
+          shownGap === index && dragged && "huddlefm-track--gap-above",
+          shownGap === index + 1 && dragged && index === state.queue.length - 1 && "huddlefm-track--gap-below",
+          dragged === track.id && "huddlefm-track--dragged"
+        ].filter(Boolean).join(" "),
+        draggable: manage,
+        onDragStart: (event) => {
+          setDragged(track.id);
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", track.title);
+        },
+        onDragOver: (event) => {
+          if (!dragged) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+          setGap(gapAt(event, index));
+        },
+        onDrop: (event) => {
+          event.preventDefault();
+          drop();
+        },
+        onDragEnd: () => {
+          setDragged(void 0);
+          setGap(void 0);
+        },
+        onDoubleClick: (event) => {
+          if (!playable || event.target.closest("button, [role=menu]")) return;
+          playNow(track, index);
+        },
+        title: [manage && "Drag to reorder", playable && "Double-click to play now"].filter(Boolean).join(" \xB7 ") || void 0
+      },
+      /* @__PURE__ */ React.createElement(Artwork, { platform, track, size: 36 }),
+      /* @__PURE__ */ React.createElement("div", { className: "huddlefm-track__text" }, /* @__PURE__ */ React.createElement("div", { className: "huddlefm-track__title", "data-fulltext": true }, track.title), /* @__PURE__ */ React.createElement("div", { className: "huddlefm-track__meta", "data-fulltext": true }, track.artist, track.artist ? " \xB7 " : "", /* @__PURE__ */ React.createElement(AddedBy, { platform, track }))),
+      /* @__PURE__ */ React.createElement("span", { className: "huddlefm-track__time" }, track.live ? "Live" : clock(track.duration)),
+      items.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "huddlefm-track__actions" }, /* @__PURE__ */ React.createElement(kit.Menu, { items }, /* @__PURE__ */ React.createElement(
+        kit.IconButton,
+        {
+          label: "More actions",
+          icon: "ellipsis-vertical-filled",
+          size: "small",
+          onClick: () => {
+          }
+        }
+      )))
+    );
+  })));
+}
+function Settings(props) {
+  const { platform, state, you } = props;
+  const { client, kit } = platform;
+  const allowed = (field) => field.requires === "volume" ? can(you, "volume") : field.requires === "configure" ? can(you, "configure-settings") : field.requires === "admin" ? Boolean(you?.admin) : true;
+  const groups = [
+    {
+      title: "Session",
+      fields: state.settings.filter((field) => field.tab === "session" && allowed(field))
+    },
+    {
+      title: "Host",
+      fields: state.settings.filter((field) => field.tab === "host" && allowed(field))
+    },
+    { title: "You", fields: you?.settings ?? [] }
+  ];
+  const change = (field, value) => client.setting(field.id, { value }).then(say);
+  const jellyfin = you?.jellyfin !== void 0 && platform.openSlackSettings;
+  const shown = groups.filter(
+    (group) => group.fields.length || group.title === "You" && jellyfin || // communism mode's Host tab has no fields, but says it's on
+    group.title === "Host" && you?.admin
+  );
+  const [tab, setTab] = React.useState(shown[0]?.title ?? "You");
+  const current = shown.some((group) => group.title === tab) ? tab : shown[0]?.title ?? "You";
+  const fields2 = (group) => [
+    group.title === "Host" && state.session.communism && /* @__PURE__ */ React.createElement("div", { key: "communism", className: "huddlefm-field" }, /* @__PURE__ */ React.createElement(kit.Hint, null, "Communism mode is active. Everyone in the huddle can do everything, and nobody can take over as host, until the session ends.")),
+    ...group.fields.map((field) => /* @__PURE__ */ React.createElement(React.Fragment, { key: field.id }, field.section && /* @__PURE__ */ React.createElement("h4", { className: "huddlefm-settings__section" }, field.section), /* @__PURE__ */ React.createElement(
+      Field,
+      {
+        field,
+        platform,
+        participants: state.participants.filter((id2) => id2 !== client.botUserId),
+        onChange: (value) => change(field, value),
+        onPreset: (preset) => client.setting(field.id, { preset }).then(say)
+      }
+    ))),
+    group.title === "You" && jellyfin && /* @__PURE__ */ React.createElement("div", { key: "jellyfin", className: "huddlefm-field" }, /* @__PURE__ */ React.createElement("div", { className: "huddlefm-field__label" }, "Jellyfin"), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(kit.Button, { type: "outline", size: "small", onClick: () => openSlack(platform, "you") }, you?.jellyfin ? "Manage Jellyfin in Slack" : "Link Jellyfin in Slack")), /* @__PURE__ */ React.createElement(kit.Hint, null, you?.jellyfin ? "Search it from the search box, under Jellyfin." : "Play from your own Jellyfin server. Linking shows a code to approve, so it happens in Slack, where only you see it.")),
+    // last, as there is no going back from it
+    group.title === "Host" && you?.admin && !state.session.communism && /* @__PURE__ */ React.createElement("div", { key: "start_communism", className: "huddlefm-field" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
+      kit.Button,
+      {
+        type: "outline",
+        size: "small",
+        onClick: async () => {
+          if (await kit.confirm({
+            title: "Start communism mode?",
+            body: "Everyone in the huddle will be able to do everything, and nobody will be able to take over as host. It can't be turned off: it lasts until the session ends.",
+            confirmText: "Start",
+            danger: true
+          }))
+            run(platform, { type: "start_communism" });
+        }
+      },
+      "Start communism mode"
+    )))
+  ];
+  return /* @__PURE__ */ React.createElement("section", { className: "huddlefm-settings" }, /* @__PURE__ */ React.createElement("header", { className: "huddlefm-settings__header" }, /* @__PURE__ */ React.createElement(kit.IconButton, { label: "Back", icon: "arrow-left", onClick: props.back }), /* @__PURE__ */ React.createElement("span", null, "Settings")), shown.length > 1 ? /* @__PURE__ */ React.createElement(
+    kit.Tabs,
+    {
+      label: "HuddleFM settings",
+      current,
+      onChange: setTab,
+      tabs: shown.map((group) => ({
+        id: group.title,
+        // communism mode's session is everyone's
+        title: group.title === "Session" && state.session.communism ? "Our session" : group.title,
+        content: /* @__PURE__ */ React.createElement("div", { className: "huddlefm-settings__tab" }, fields2(group))
+      }))
+    }
+  ) : shown.map((group) => /* @__PURE__ */ React.createElement("div", { key: group.title, className: "huddlefm-settings__tab" }, fields2(group))), /* @__PURE__ */ React.createElement("div", { className: "huddlefm-settings__footer" }, platform.openSlackSettings && /* @__PURE__ */ React.createElement(kit.Button, { type: "outline", size: "small", onClick: () => openSlack(platform, "you") }, "Accounts and more in Slack"), can(you, "end-session") && /* @__PURE__ */ React.createElement(kit.Button, { type: "danger", size: "small", onClick: props.end }, state.session.communism ? "End our session" : "End session")));
+}
+function EndSession(props) {
+  const { platform } = props;
+  const { kit } = platform;
+  const ours = Boolean(platform.client.state.use()?.session.communism);
+  const [save, setSave] = React.useState("none");
+  const [name, setName] = React.useState("");
+  const [block, setBlock] = React.useState(false);
+  const options = [
+    { value: "none", label: "Don't save" },
+    { value: "channel", label: "Save to this channel" },
+    { value: "user", label: "Save to my account" }
+  ];
+  return /* @__PURE__ */ React.createElement("section", { className: "huddlefm-end" }, /* @__PURE__ */ React.createElement("header", { className: "huddlefm-settings__header" }, /* @__PURE__ */ React.createElement(kit.IconButton, { label: "Back", icon: "arrow-left", onClick: props.back }), /* @__PURE__ */ React.createElement("span", null, ours ? "End our session?" : "End session?")), /* @__PURE__ */ React.createElement("p", { className: "huddlefm-end__text" }, "This stops the music and ends ", ours ? "our" : "the", " session for everyone."), /* @__PURE__ */ React.createElement("div", { className: "huddlefm-field" }, /* @__PURE__ */ React.createElement("div", { className: "huddlefm-field__label" }, "Save for next time"), /* @__PURE__ */ React.createElement(
+    kit.Select,
+    {
+      id: "huddlefm-end-save",
+      label: "Save for next time",
+      options,
+      value: save,
+      onChange: setSave
+    }
+  ), /* @__PURE__ */ React.createElement(kit.Hint, null, "Saves the queue and settings, not permissions. Anyone here can load a channel save; only you can load one in your account.")), save !== "none" && /* @__PURE__ */ React.createElement("div", { className: "huddlefm-field" }, /* @__PURE__ */ React.createElement("div", { className: "huddlefm-field__label" }, "Name"), /* @__PURE__ */ React.createElement(kit.TextInput, { value: name, onChange: setName, placeholder: "Named for its first song, if left empty" }), /* @__PURE__ */ React.createElement(kit.Hint, null, "Saving under a name you have used before replaces that save.")), /* @__PURE__ */ React.createElement("div", { className: "huddlefm-field" }, /* @__PURE__ */ React.createElement("div", { className: "huddlefm-field__label" }, "Rest of this huddle"), /* @__PURE__ */ React.createElement(kit.Checkbox, { checked: block, onChange: setBlock, label: "Keep HuddleFM out of this huddle" }), /* @__PURE__ */ React.createElement(kit.Hint, null, "Until this huddle ends, only channel managers can bring HuddleFM back. Your next huddle here can have it again.")), /* @__PURE__ */ React.createElement("div", { className: "huddlefm-settings__footer" }, /* @__PURE__ */ React.createElement(kit.Button, { type: "outline", size: "small", onClick: props.back }, "Cancel"), /* @__PURE__ */ React.createElement(
+    kit.Button,
+    {
+      type: "danger",
+      size: "small",
+      onClick: () => run(platform, {
+        type: "end",
+        save,
+        ...save !== "none" && name.trim() ? { name: name.trim() } : {},
+        ...block ? { block: true } : {}
+      })
+    },
+    "End session"
+  )));
+}
+function LoadSave(props) {
+  const { platform } = props;
+  const { client, kit } = platform;
+  const [saves, setSaves] = React.useState();
+  const [chosen, setChosen] = React.useState();
+  const [forget, setForget] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
+  const busy = React.useRef(false);
+  React.useEffect(() => {
+    let current = true;
+    client.command({ type: "saves" }).then((result) => {
+      if (!current) return;
+      if (!say(result)) return props.back();
+      const found = Array.isArray(result.saves) ? result.saves : [];
+      setSaves(found);
+      setChosen(found[0]?.id);
+    });
+    return () => {
+      current = false;
+    };
+  }, [client]);
+  const save = saves?.find((item) => item.id === chosen);
+  const groups = [
+    ["This channel", "channel"],
+    ["Your account", "user"]
+  ].map(([title, owner]) => ({
+    title,
+    items: (saves ?? []).filter((item) => item.owner === owner)
+  })).filter((group) => group.items.length);
+  const load = async (chosen2 = save) => {
+    if (!chosen2 || busy.current) return;
+    busy.current = true;
+    setLoading(true);
+    const ok = await run(platform, {
+      type: "load",
+      saveId: chosen2.id,
+      forget: forget && chosen2.deletable
+    });
+    busy.current = false;
+    setLoading(false);
+    if (ok) props.back();
+  };
+  return /* @__PURE__ */ React.createElement("section", { className: "huddlefm-load" }, /* @__PURE__ */ React.createElement("header", { className: "huddlefm-settings__header" }, /* @__PURE__ */ React.createElement(kit.IconButton, { label: "Back", icon: "arrow-left", onClick: props.back }), /* @__PURE__ */ React.createElement("span", null, "Load a saved session")), !saves ? /* @__PURE__ */ React.createElement(kit.Hint, null, "Finding saved sessions\u2026") : !saves.length ? /* @__PURE__ */ React.createElement("p", { className: "huddlefm-end__text" }, "There are no saved sessions to load. Save one when you end a session.") : /* @__PURE__ */ React.createElement(React.Fragment, null, groups.map((group) => /* @__PURE__ */ React.createElement("div", { key: group.title }, /* @__PURE__ */ React.createElement("h4", { className: "huddlefm-settings__section" }, group.title), /* @__PURE__ */ React.createElement("ul", { className: "huddlefm-saves" }, group.items.map((item) => /* @__PURE__ */ React.createElement("li", { key: item.id }, /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "aria-pressed": item.id === chosen,
+      className: `huddlefm-plain huddlefm-save${item.id === chosen ? " huddlefm-save--on" : ""}`,
+      onClick: () => setChosen(item.id),
+      onDoubleClick: () => {
+        setChosen(item.id);
+        load(item);
+      }
+    },
+    /* @__PURE__ */ React.createElement("span", { className: "huddlefm-save__name", "data-fulltext": true }, item.name),
+    /* @__PURE__ */ React.createElement("span", { className: "huddlefm-save__meta" }, item.songs === 1 ? "1 song" : `${item.songs} songs`, " \xB7 ", savedWhen(item.savedAt))
+  )))))), /* @__PURE__ */ React.createElement(kit.Hint, null, "Adds its songs to the queue and applies its settings."), save?.deletable && /* @__PURE__ */ React.createElement(kit.Checkbox, { checked: forget, onChange: setForget, label: "Delete it after loading" }), /* @__PURE__ */ React.createElement("div", { className: "huddlefm-settings__footer" }, /* @__PURE__ */ React.createElement(kit.Button, { type: "outline", size: "small", onClick: props.back }, "Cancel"), /* @__PURE__ */ React.createElement(kit.Button, { type: "primary", size: "small", disabled: !save || loading, onClick: () => load() }, loading ? "Loading\u2026" : "Load"))));
+}
+function savedWhen(at) {
+  const date = new Date(at);
+  const today = /* @__PURE__ */ new Date();
+  return date.toDateString() === today.toDateString() ? `today at ${date.toLocaleTimeString(void 0, { hour: "numeric", minute: "2-digit" })}` : date.toLocaleDateString(void 0, {
+    day: "numeric",
+    month: "short",
+    ...date.getFullYear() === today.getFullYear() ? {} : { year: "numeric" }
+  });
+}
+var lyricsCache = /* @__PURE__ */ new Map();
+function Lyrics(props) {
+  const { platform, state } = props;
+  const { client, kit } = platform;
+  const trackId = state.nowPlaying?.id;
+  const [lyrics, setLyrics] = React.useState(trackId ? lyricsCache.get(trackId) : void 0);
+  const permission = usePermission(platform, "skip");
+  React.useEffect(() => {
+    if (!trackId) return;
+    const known = lyricsCache.get(trackId);
+    setLyrics(known);
+    if (known) return;
+    let current = true;
+    client.command({ type: "lyrics", trackId }).then((result) => {
+      if (!result.ok) {
+        if (current) setLyrics("none");
+        return;
+      }
+      const lines2 = Array.isArray(result.lines) ? result.lines : [];
+      const answer = lines2.length ? { lines: lines2, synced: result.synced === true } : "none";
+      lyricsCache.set(trackId, answer);
+      const oldest = lyricsCache.keys().next().value;
+      if (lyricsCache.size > 20 && oldest) lyricsCache.delete(oldest);
+      if (current) setLyrics(answer);
+    });
+    return () => {
+      current = false;
+    };
+  }, [trackId, client]);
+  const playing = state.session.state === "playing";
+  const [, tick] = React.useReducer((n) => n + 1, 0);
+  const synced = lyrics !== "none" && lyrics?.synced;
+  React.useEffect(() => {
+    if (!playing || !synced) return;
+    const timer = setInterval(tick, 200);
+    return () => clearInterval(timer);
+  }, [playing, synced]);
+  const at = client.position() * 1e3;
+  const lines = lyrics === "none" ? [] : lyrics?.lines ?? [];
+  let active = -1;
+  if (synced) {
+    for (let index = 0; index < lines.length; index++) if ((lines[index]?.start ?? Infinity) <= at) active = index;
+  }
+  const box = React.useRef(null);
+  const scrolledAt = React.useRef(0);
+  React.useEffect(() => {
+    const container = box.current;
+    const line = container?.querySelector(".huddlefm-lyric--active");
+    if (!container || !line) return;
+    if (performance.now() - scrolledAt.current < 3e3) return;
+    container.scrollTo({
+      top: line.offsetTop - container.clientHeight / 2 + line.clientHeight / 2,
+      behavior: "smooth"
+    });
+  }, [active]);
+  if (!lyrics) return /* @__PURE__ */ React.createElement(kit.Hint, null, "Finding lyrics\u2026");
+  if (lyrics === "none") return /* @__PURE__ */ React.createElement("p", { className: "huddlefm-lyrics__none" }, "There are no lyrics for this song.");
+  return /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      ref: box,
+      className: `huddlefm-lyrics${synced ? "" : " huddlefm-lyrics--plain"}`,
+      onWheel: () => {
+        scrolledAt.current = performance.now();
+      }
+    },
+    lines.map((line, index) => {
+      const text = line.instrumental || !line.text.trim() ? "\u266A" : line.text;
+      const className = [
+        "huddlefm-lyric",
+        index === active && "huddlefm-lyric--active",
+        index < active && "huddlefm-lyric--past"
+      ].filter(Boolean).join(" ");
+      return synced && permission.allowed ? /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: `${line.start}:${index}`,
+          type: "button",
+          className: `huddlefm-plain ${className}`,
+          onClick: () => {
+            scrolledAt.current = 0;
+            client.seek(line.start / 1e3).then(say);
+          }
+        },
+        text
+      ) : /* @__PURE__ */ React.createElement("p", { key: `${line.start}:${index}`, className }, text);
+    })
+  );
+}
+function MultiField(props) {
+  const { field, kit } = props;
+  const [ticked, setTicked] = React.useState(field.value);
+  const confirmed = field.value.join("\n");
+  React.useEffect(() => setTicked(field.value), [confirmed]);
+  const toggle = (value, on) => {
+    const next = field.options.map((option) => option.value).filter((option) => option === value ? on : ticked.includes(option));
+    setTicked(next);
+    props.onChange(next).then((ok) => {
+      if (!ok) setTicked(field.value);
+    });
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "huddlefm-field" }, props.label, field.presets && /* @__PURE__ */ React.createElement("div", { className: "huddlefm-presets" }, field.presets.map((preset) => /* @__PURE__ */ React.createElement(kit.Button, { key: preset.value, type: "outline", size: "small", onClick: () => props.onPreset(preset.value) }, preset.label))), field.options.map((option) => /* @__PURE__ */ React.createElement(
+    kit.Checkbox,
+    {
+      key: option.value,
+      checked: ticked.includes(option.value),
+      onChange: (checked) => toggle(option.value, checked),
+      label: option.label
+    }
+  )), props.hint);
+}
+function Field(props) {
+  const { field, platform } = props;
+  const { kit } = platform;
+  const label = /* @__PURE__ */ React.createElement("div", { className: "huddlefm-field__label" }, field.label);
+  const hint = (text) => {
+    const shown = text ?? field.hint;
+    return shown ? /* @__PURE__ */ React.createElement(kit.Hint, null, shown) : null;
+  };
+  switch (field.kind) {
+    case "select": {
+      const current = field.options.find((option) => option.value === field.value);
+      return /* @__PURE__ */ React.createElement("div", { className: "huddlefm-field" }, label, /* @__PURE__ */ React.createElement(
+        kit.Select,
+        {
+          id: `huddlefm-${field.id}`,
+          label: field.label,
+          options: field.options.map((option) => ({
+            value: option.value,
+            label: option.label
+          })),
+          value: field.value,
+          onChange: (value) => props.onChange(value)
+        }
+      ), hint(current?.description));
+    }
+    case "number":
+      return /* @__PURE__ */ React.createElement(NumberField, { field, kit, label, hint, onChange: props.onChange });
+    case "toggle":
+      return /* @__PURE__ */ React.createElement("div", { className: "huddlefm-field" }, label, /* @__PURE__ */ React.createElement(kit.Checkbox, { checked: field.value, onChange: (checked) => props.onChange(checked), label: field.text }), hint());
+    case "multi":
+      return /* @__PURE__ */ React.createElement(
+        MultiField,
+        {
+          field,
+          kit,
+          label,
+          hint: hint(),
+          onChange: props.onChange,
+          onPreset: props.onPreset
+        }
+      );
+    case "user":
+      return /* @__PURE__ */ React.createElement("div", { className: "huddlefm-field" }, label, /* @__PURE__ */ React.createElement(
+        UserSelect,
+        {
+          platform,
+          id: `huddlefm-${field.id}`,
+          participants: props.participants,
+          value: field.value,
+          onChange: (value) => props.onChange(value)
+        }
+      ), hint());
+  }
+}
+function NumberField(props) {
+  const { field, kit } = props;
+  const [draft, setDraft] = React.useState(field.value);
+  React.useEffect(() => setDraft(field.value), [field.value]);
+  const number = Number(draft.trim());
+  const valid = draft.trim() !== "" && Number.isFinite(number) && number >= field.min && number <= field.max;
+  return /* @__PURE__ */ React.createElement("div", { className: "huddlefm-field" }, props.label, /* @__PURE__ */ React.createElement(
+    kit.TextInput,
+    {
+      value: draft,
+      onChange: setDraft,
+      onKeyDown: (event) => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        if (valid && draft.trim() !== field.value)
+          props.onChange(number).then((ok) => {
+            if (!ok) setDraft(field.value);
+          });
+      }
+    }
+  ), props.hint(valid ? void 0 : `Enter a number from ${field.min} to ${field.max}.`));
+}
+function UserName(props) {
+  const name = props.platform.useUserName(props.id);
+  const { report, id: id2 } = props;
+  React.useEffect(() => report(id2, name), [report, id2, name]);
+  return null;
+}
+function UserSelect(props) {
+  const [names, setNames] = React.useState({});
+  const report = React.useCallback(
+    (id2, name) => setNames((known) => known[id2] === name ? known : { ...known, [id2]: name }),
+    []
+  );
+  const options = props.participants.map((id2) => ({
+    value: id2,
+    label: names[id2]
+  }));
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, props.participants.map((id2) => /* @__PURE__ */ React.createElement(UserName, { key: id2, platform: props.platform, id: id2, report })), props.participants.every((id2) => id2 in names) && /* @__PURE__ */ React.createElement(
+    props.platform.kit.Select,
+    {
+      key: JSON.stringify(options),
+      id: props.id,
+      label: "Host",
+      options,
+      value: props.value ?? void 0,
+      onChange: props.onChange
+    }
+  ));
+}
+
+// huddlefm/mod.tsx
+init_protocol();
+init_store();
+
+// huddlefm/styles.ts
+init_define_SLICK_CHANGELOG();
+var panelCss = `
+/* the button reset Slack's own c-button-unstyled gave these; first, so the
+   classes that follow can restyle the button they share */
+.huddlefm-plain {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.huddlefm-bar.huddlefm-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 4px 0 6px;
+  box-sizing: border-box;
+}
+.huddlefm-bar__song {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 200px;
+  height: 100%;
+  padding-right: 4px;
+  color: inherit;
+  text-align: left;
+}
+.huddlefm-bar__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.huddlefm-bar__title,
+.huddlefm-bar__artist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.huddlefm-bar__title {
+  font-size: 13px;
+  font-weight: 700;
+}
+.huddlefm-bar__artist {
+  font-size: 12px;
+  opacity: 0.75;
+}
+.huddlefm-bar .huddlefm-bar__control {
+  color: inherit;
+}
+.huddlefm-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 400px;
+  max-height: min(600px, 75vh);
+  padding: 16px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: var(--dt_color-base-pry, #fff);
+  box-shadow: 0 0 0 1px var(--dt_color-otl-ter, #5e5d6021),
+    0 4px 12px 0 rgba(0, 0, 0, 0.12);
+  color: var(--dt_color-content-pry, #1d1c1d);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.huddlefm-artwork {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.huddlefm-artwork--blank {
+  background: var(--dt_color-otl-ter, #5e5d6021);
+  color: var(--dt_color-content-ter, #5e5d60);
+}
+.huddlefm-added {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: bottom;
+}
+.huddlefm-start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.huddlefm-start__user {
+  align-self: stretch;
+  text-align: left;
+}
+.huddlefm-start img {
+  image-rendering: pixelated;
+}
+.huddlefm-start p {
+  margin: 0;
+}
+.huddlefm-now__top {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.huddlefm-now__text {
+  flex: 1;
+  min-width: 0;
+}
+.huddlefm-now__title {
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 1.3;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.huddlefm-now__artist,
+.huddlefm-now__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dt_color-content-sec, #454447);
+}
+.huddlefm-now__meta {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--dt_color-content-ter, #5e5d60);
+}
+.huddlefm-host {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--dt_color-content-sec, #454447);
+}
+.huddlefm-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dt_color-content-ter, #5e5d60);
+}
+.huddlefm-progress__time {
+  min-width: 36px;
+}
+.huddlefm-progress__time:last-child {
+  text-align: right;
+}
+.huddlefm-progress__slider,
+.huddlefm-progress__live {
+  flex: 1;
+  min-width: 0;
+}
+.huddlefm-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+.huddlefm-play.huddlefm-play {
+  flex: none;
+  margin: 0 4px;
+}
+.huddlefm-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  margin-left: 12px;
+  color: var(--dt_color-content-sec, #454447);
+}
+.huddlefm-volume__slider {
+  flex: 1;
+  min-width: 0;
+}
+.huddlefm-slider {
+  appearance: none;
+  height: 16px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  --huddlefm-accent: rgba(var(--sk_highlight_accent, 29, 155, 209), 1);
+  --huddlefm-track: linear-gradient(
+    to right,
+    var(--huddlefm-accent) var(--huddlefm-fill),
+    rgba(var(--sk_foreground_low, 29, 28, 29), 0.13) var(--huddlefm-fill)
+  );
+}
+.huddlefm-slider:focus {
+  outline: none;
+}
+.huddlefm-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--huddlefm-track);
+}
+.huddlefm-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--huddlefm-track);
+}
+.huddlefm-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border: none;
+  border-radius: 50%;
+  background: var(--huddlefm-accent);
+  transform: scale(0);
+  transition: transform 80ms cubic-bezier(0.36, 0.19, 0.29, 1);
+}
+.huddlefm-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 50%;
+  background: var(--huddlefm-accent);
+  transform: scale(0);
+  transition: transform 80ms cubic-bezier(0.36, 0.19, 0.29, 1);
+}
+.huddlefm-slider:hover::-webkit-slider-thumb,
+.huddlefm-slider:active::-webkit-slider-thumb,
+.huddlefm-slider:focus-visible::-webkit-slider-thumb {
+  transform: scale(1);
+}
+.huddlefm-slider:hover::-moz-range-thumb,
+.huddlefm-slider:active::-moz-range-thumb,
+.huddlefm-slider:focus-visible::-moz-range-thumb {
+  transform: scale(1);
+}
+.huddlefm-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--huddlefm-accent) 30%, transparent);
+}
+/* Slack's form inputs leave room below for a hint this doesn't have */
+.huddlefm-search .c-input_text {
+  margin-bottom: 0;
+}
+.huddlefm-results {
+  margin: 8px 0 0;
+  padding: 4px 0;
+  list-style: none;
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--dt_color-otl-ter, #5e5d6021);
+  border-radius: 8px;
+}
+.huddlefm-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 12px;
+  font-size: 14px;
+  text-align: left;
+}
+.huddlefm-result:hover,
+.huddlefm-result:focus-visible {
+  background: var(--dt_color-base-pry-hover, #4544470f);
+}
+.huddlefm-result__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.huddlefm-queue__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--dt_color-content-sec, #454447);
+}
+.huddlefm-queue__actions {
+  display: flex;
+}
+.huddlefm-queue__list {
+  margin: 4px -8px 0;
+  padding: 0;
+  list-style: none;
+}
+.huddlefm-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  box-shadow: inset 0 2px 0 transparent;
+}
+.huddlefm-track:hover {
+  background: var(--dt_color-base-pry-hover, #4544470f);
+}
+.huddlefm-track[draggable="true"] {
+  cursor: grab;
+}
+/* where a dragged song would land, as a line between songs */
+.huddlefm-track--gap-above {
+  box-shadow: inset 0 2px 0 var(--dt_color-otl-hgl-1, #1264a3);
+}
+.huddlefm-track--gap-below {
+  box-shadow: inset 0 -2px 0 var(--dt_color-otl-hgl-1, #1264a3);
+}
+.huddlefm-track--dragged {
+  opacity: 0.4;
+}
+.huddlefm-track__text {
+  flex: 1;
+  min-width: 0;
+}
+.huddlefm-track__title,
+.huddlefm-track__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.huddlefm-track__title {
+  font-size: 14px;
+}
+.huddlefm-track__meta,
+.huddlefm-track__time {
+  font-size: 12px;
+  color: var(--dt_color-content-ter, #5e5d60);
+}
+.huddlefm-track__time {
+  font-variant-numeric: tabular-nums;
+}
+.huddlefm-track__actions {
+  display: flex;
+  opacity: 0;
+}
+.huddlefm-track:hover .huddlefm-track__actions,
+.huddlefm-track:focus-within .huddlefm-track__actions {
+  opacity: 1;
+}
+.huddlefm-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.huddlefm-settings__header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: -4px 0 -4px -8px;
+  font-weight: 900;
+  font-size: 18px;
+}
+.huddlefm-settings__tab {
+  padding-top: 16px;
+}
+.huddlefm-settings__section {
+  margin: 4px 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.huddlefm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* Slack's hint spaces the next field; a field without one does it here */
+.huddlefm-field:not(:has(> .c-hint)) {
+  margin-bottom: 20px;
+}
+.huddlefm-field > .c-hint {
+  margin-top: 0;
+}
+.huddlefm-field__label {
+  font-weight: 700;
+  font-size: 14px;
+}
+.huddlefm-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.huddlefm-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.huddlefm-settings__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.huddlefm-now__start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.huddlefm-end,
+.huddlefm-load {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* the screen's own gap spaces its fields, so Slack's room under inputs and
+   hints would double it */
+.huddlefm-end .huddlefm-field,
+.huddlefm-end .huddlefm-field > .c-hint,
+.huddlefm-end .c-input_text,
+.huddlefm-load .c-hint {
+  margin-bottom: 0;
+}
+.huddlefm-load .huddlefm-settings__section {
+  margin-top: 0;
+}
+.huddlefm-end__text {
+  margin: 0;
+  color: var(--dt_color-content-sec, #454447);
+}
+/* the vote to skip, as "2/3" beside Next */
+.huddlefm-votes {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: rgba(var(--sk_foreground_low, 29, 28, 29), 0.13);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  white-space: nowrap;
+}
+/* lit once the user has voted */
+.huddlefm-votes--mine {
+  background: rgba(var(--sk_highlight_accent, 29, 155, 209), 1);
+  color: #fff;
+}
+/* a control that's not allowed: it stays, to say why on hover */
+.huddlefm-off {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.huddlefm-slider-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+/* the time under the pointer, over a seek bar */
+.huddlefm-slider__preview {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--dt_color-surf-inv-pry, #1d1c1d);
+  color: var(--dt_color-content-inv-pry, #fff);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.huddlefm-slider-wrap > .huddlefm-slider,
+.huddlefm-slider-wrap > .huddlefm-off,
+.huddlefm-slider-wrap > .huddlefm-off > .huddlefm-slider {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+.huddlefm-slider:disabled {
+  cursor: not-allowed;
+}
+.huddlefm-sources {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+.huddlefm-source {
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--dt_color-content-sec, #454447);
+  box-shadow: inset 0 0 0 1px var(--dt_color-otl-ter, #5e5d6021);
+}
+.huddlefm-source--on {
+  color: var(--dt_color-content-inv-pry, #fff);
+  background: var(--dt_color-surf-acc-pry, #1264a3);
+  box-shadow: none;
+}
+.huddlefm-search__link {
+  margin-top: 8px;
+}
+.huddlefm-results__heading {
+  padding: 6px 12px 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dt_color-content-ter, #5e5d60);
+}
+.huddlefm-search__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.huddlefm-search__row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.huddlefm-discover {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.huddlefm-discover__list {
+  margin: 8px -8px 0;
+  padding: 0;
+  list-style: none;
+}
+.huddlefm-discover .huddlefm-result {
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+.huddlefm-discover__empty {
+  margin: 12px 0 0;
+  color: var(--dt_color-content-sec, #454447);
+}
+.huddlefm-result:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.huddlefm-result__title,
+.huddlefm-result__artist {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.huddlefm-result__artist {
+  font-size: 12px;
+  color: var(--dt_color-content-ter, #5e5d60);
+}
+.huddlefm-saves {
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+.huddlefm-save {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  text-align: left;
+}
+.huddlefm-save:hover {
+  background: var(--dt_color-base-pry-hover, #4544470f);
+}
+.huddlefm-save--on,
+.huddlefm-save--on:hover {
+  box-shadow: inset 0 0 0 2px var(--dt_color-otl-hgl-1, #1264a3);
+}
+.huddlefm-save__name {
+  font-size: 14px;
+  font-weight: 700;
+}
+.huddlefm-save__meta {
+  font-size: 12px;
+  color: var(--dt_color-content-ter, #5e5d60);
+}
+.huddlefm-lyrics {
+  /* its lines' offsetTop counts from here, for scrolling to them */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 12px 0;
+  scrollbar-width: thin;
+}
+.huddlefm-lyric {
+  margin: 0;
+  padding: 2px 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--dt_color-content-ter, #5e5d60);
+  opacity: 0.55;
+  transition: opacity 200ms, color 200ms;
+}
+button.huddlefm-lyric:hover {
+  opacity: 0.85;
+}
+.huddlefm-lyric--active {
+  color: var(--dt_color-content-pry, #1d1c1d);
+  opacity: 1;
+}
+.huddlefm-lyrics--plain .huddlefm-lyric {
+  font-size: 15px;
+  font-weight: 400;
+  opacity: 1;
+  color: var(--dt_color-content-pry, #1d1c1d);
+}
+.huddlefm-lyrics__none {
+  margin: 12px 0 0;
+  color: var(--dt_color-content-sec, #454447);
+}
+/* the play/pause button, as Slack's own audio player draws it */
+button.huddlefm-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--dt_color-otl-ter, #5e5d6021);
+}
+button.huddlefm-play:hover {
+  background: var(--dt_color-base-pry-hover, #4544470f);
+}
+`;
+
+// huddlefm/mod.tsx
+var SETTINGS_TAB_WAIT_MS = 2e3;
+var SLACK_WAIT_MS = 3e4;
+var BOT_SEARCH = "HuddleFM";
+var memberNames = (member) => [member.profile?.display_name, member.profile?.real_name, member.real_name, member.name].filter(
+  (name) => Boolean(name)
+);
+var isBotName = (name) => name.toLowerCase().replace(/\s+/g, "").includes("huddlefm");
+var BOT_SEARCH_LIMIT = 20;
+var BOT_SEARCH_RETRY_MS = 1500;
+var COMPACT_WIDTH = 960;
+var HIDDEN_WIDTH = 566;
+var POPOVER_MAX_HEIGHT = 640;
+var POPOVER_MIN_HEIGHT = 200;
+var POPOVER_MARGIN = 24;
+function within(work, ms, what, log) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      log(`${what} is unavailable`);
+      resolve(void 0);
+    }, ms);
+    work.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        log(`${what} is unavailable: ${err}`);
+        resolve(void 0);
+      }
+    );
+  });
+}
+var HuddleFMMod = class {
+  constructor(host) {
+    this.host = host;
+    const { botUser, members } = host;
+    this.client = new HuddleFMClient(
+      () => members.selfId(),
+      (text) => host.log(text),
+      () => botUser.get() || void 0,
+      { client: host.client }
+    );
+    this.mediaKeys = host.options.mediaKeys ? new MediaKeys(
+      this.client,
+      say,
+      (userId) => members.get(userId).then((member) => member ? memberNames(member)[0] : void 0)
+    ) : void 0;
+    this.platform = {
+      client: this.client,
+      kit: slackKit(host, (options) => this.confirmHere(options)),
+      selfUserId: () => members.selfId(),
+      useUserName: (userId) => {
+        const member = members.use(userId);
+        return member ? memberNames(member)[0] ?? "someone" : "someone";
+      },
+      openSlackSettings: (tab) => this.openSlackSettings(tab),
+      huddleFM: {
+        useChosen: () => botUser.use() || void 0,
+        find: () => this.findBots(),
+        choose: (userId) => botUser.set(userId),
+        start: () => this.inviteBot()
+      }
+    };
+  }
+  host;
+  unsubscribe;
+  stopped = false;
+  /** the bar whose popover is open, in the window it's in */
+  openedFrom;
+  /** counts the Slack dialogs opened from the popover, which close it */
+  dialogsOpened = new Store(0);
+  client;
+  mediaKeys;
+  platform;
+  start() {
+    const { host } = this;
+    host.setStyle(panelCss + modCss);
+    this.mediaKeys?.start();
+    this.mediaKeys?.add(window);
+    this.unsubscribe = this.client.state.subscribe(() => {
+      const bot = this.client.botUserId;
+      if (!bot || host.botUser.get()) return;
+      host.members.get(bot).then((member) => {
+        if (member && !this.stopped && !host.botUser.get() && memberNames(member).some(isBotName))
+          host.botUser.set(bot);
+      }).catch(() => {
+      });
+    });
+    this.patchMessageBlocks();
+  }
+  stop() {
+    this.stopped = true;
+    this.unsubscribe?.();
+    this.mediaKeys?.stop();
+    this.client.disconnect();
+  }
+  /** The huddle's data channel opened, with a way to send on it. */
+  channelConnected(send) {
+    if (!this.stopped) this.client.connect(send);
+  }
+  /** A message the huddle's data channel carried, from whoever sent it. */
+  channelMessage(message) {
+    if (!this.stopped) this.client.receive(message);
+  }
+  /** The huddle's data channel closed. */
+  channelDisconnected() {
+    if (!this.stopped) this.client.disconnect();
+  }
+  // HuddleFM's message in the huddle thread, shrunk while its controls are in
+  // the huddle bar. Better Huddles draws the huddle's own tiles and captions,
+  // so HuddleFM is left out of them there, not by a patch here.
+  patchMessageBlocks() {
+    const { host } = this;
+    host.patchComponent("MessageBlocks", (Original) => (props) => {
+      const player = this.client.state.use()?.session.player;
+      const presence = this.client.presence.use();
+      const [expanded, setExpanded] = React.useState(false);
+      const msg = props.msg;
+      if (!host.options.collapsePlayer || expanded || presence !== "connected" || !player || msg?.ts !== player.ts || msg?.channel && msg.channel !== player.channel)
+        return /* @__PURE__ */ React.createElement(Original, { ...props });
+      const { Button } = host.elements;
+      return /* @__PURE__ */ React.createElement("div", { className: "huddlefm-collapsed" }, /* @__PURE__ */ React.createElement("span", null, "HuddleFM's controls are in the huddle bar."), /* @__PURE__ */ React.createElement(Button, { type: "outline", size: "small", onClick: () => setExpanded(true) }, "Show player"));
+    });
+  }
+  /** The bot's user: the one in this huddle, or the last one seen. */
+  botUserId() {
+    return this.client.botUserId ?? (this.host.botUser.get() || void 0);
+  }
+  /** The bot's user, read reactively: the bar, tiles and captions follow it. */
+  useBotUserId() {
+    this.client.state.use();
+    return this.botUserId();
+  }
+  /** HuddleFM in a huddle bar, opening the popover with everything else. */
+  Bar = ({ className, onClassName }) => {
+    const { Popover } = this.host.elements;
+    const ref = React.useRef(null);
+    const pressedOutside = React.useRef(false);
+    const [anchor, setAnchor] = React.useState(null);
+    React.useEffect(() => this.dialogsOpened.subscribe(() => setAnchor(null)), []);
+    React.useEffect(() => {
+      const win = anchor?.window.deref();
+      if (!win) return;
+      const place = () => setAnchor((current) => current ? { ...current, bounds: current.target.getBoundingClientRect() } : null);
+      win.addEventListener("resize", place);
+      return () => win.removeEventListener("resize", place);
+    }, [!!anchor]);
+    const [compact, setCompact] = React.useState(false);
+    const [hidden, setHidden] = React.useState(false);
+    React.useEffect(() => {
+      const win = ref.current?.ownerDocument.defaultView;
+      if (!win) return;
+      this.mediaKeys?.add(win);
+      const fit = () => {
+        setCompact(win.innerWidth < COMPACT_WIDTH);
+        setHidden(win.innerWidth < HIDDEN_WIDTH);
+        if (win.innerWidth < HIDDEN_WIDTH) setAnchor(null);
+      };
+      fit();
+      win.addEventListener("resize", fit);
+      return () => win.removeEventListener("resize", fit);
+    }, []);
+    const open = (button) => setAnchor((current) => {
+      const target = ref.current ?? button;
+      this.openedFrom = target;
+      return current ? null : {
+        target,
+        bounds: target.getBoundingClientRect(),
+        // the bar may be in the huddle's own window
+        window: new WeakRef(target.ownerDocument.defaultView ?? window)
+      };
+    });
+    return (
+      // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: it only keeps clicks from reaching Slack's bar; the buttons in it are the controls
+      /* @__PURE__ */ React.createElement(
+        "span",
+        {
+          className: "huddlefm-toolbar",
+          ref,
+          style: hidden ? { display: "none" } : void 0,
+          onClick: (event) => event.stopPropagation()
+        },
+        /* @__PURE__ */ React.createElement(
+          PlayerBar,
+          {
+            platform: this.platform,
+            open,
+            expanded: !!anchor,
+            className,
+            onClassName,
+            compact
+          }
+        ),
+        anchor && /* @__PURE__ */ React.createElement(
+          Popover,
+          {
+            isOpen: true,
+            targetBounds: anchor.bounds,
+            windowRef: anchor.window,
+            position: "top",
+            offsetY: -8,
+            onClose: () => setAnchor(null),
+            ariaRole: "dialog",
+            ariaLabel: "HuddleFM"
+          },
+          /* @__PURE__ */ React.createElement(
+            "div",
+            {
+              className: "huddlefm-popover",
+              style: {
+                height: Math.max(POPOVER_MIN_HEIGHT, Math.min(POPOVER_MAX_HEIGHT, anchor.bounds.top - POPOVER_MARGIN))
+              },
+              onPointerDown: (event) => {
+                pressedOutside.current = event.target === event.currentTarget;
+              },
+              onClick: (event) => {
+                if (pressedOutside.current && event.target === event.currentTarget) setAnchor(null);
+              }
+            },
+            /* @__PURE__ */ React.createElement(Panel, { platform: this.platform })
+          )
+        )
+      )
+    );
+  };
+  /** Invites the chosen HuddleFM to the huddle you're in. */
+  async inviteBot() {
+    const channel = this.host.activeHuddleChannel();
+    const bot = this.host.botUser.get();
+    if (!channel || !bot) {
+      this.host.log(
+        channel ? "Can't start HuddleFM: none is chosen" : "Can't start HuddleFM: couldn't find the huddle you're in"
+      );
+      return false;
+    }
+    try {
+      await this.host.userAPI("rooms.notifyMember", {
+        channel_id: channel,
+        user_id: bot
+      });
+      return true;
+    } catch (err) {
+      this.host.log(`Couldn't invite HuddleFM: ${err}`);
+      return false;
+    }
+  }
+  /**
+   * The workspace's users with HuddleFM in their name, through the people
+   * search Slack's own pickers use, so "HuddleFM [bot]" counts too.
+   */
+  async findBots() {
+    try {
+      const search = () => this.host.dispatchThunk("fetchAndUpsertMembersWithQuery", {
+        query: { query: BOT_SEARCH, count: BOT_SEARCH_LIMIT }
+      });
+      let { members } = await search();
+      if (!members?.length) {
+        await new Promise((resolve) => setTimeout(resolve, BOT_SEARCH_RETRY_MS));
+        ({ members } = await search());
+      }
+      return (members ?? []).flatMap((member) => {
+        const names = memberNames(member);
+        if (!member.id || member.deleted || !names.some(isBotName)) return [];
+        const shown = names[0] ?? member.id;
+        return [
+          {
+            id: member.id,
+            name: member.name && member.name !== shown ? `${shown} (@${member.name})` : shown
+          }
+        ];
+      });
+    } catch (err) {
+      this.host.log(`Couldn't search for HuddleFM: ${err}`);
+      return [];
+    }
+  }
+  /**
+   * Runs one of Slack's thunks as a component where the popover was opened
+   * would: with the React context there, so what it opens, a dialog say,
+   * opens in that window, as Slack's own buttons in it do. The popover
+   * closes for it.
+   */
+  async dispatchHere(name, args) {
+    const { host } = this;
+    const creator = await within(host.waitForThunkCreator(name), SLACK_WAIT_MS, `Slack's ${name}`, host.log);
+    if (!creator) throw new Error(`Slack's ${name} isn't there`);
+    const store = host.getStore();
+    if (!store) throw new Error("Slack's store isn't ready");
+    const values = thunkContexts(this.openedFrom);
+    const thunk = creator(args);
+    const result = thunk(
+      store.dispatch,
+      store.getState,
+      (context2) => values.has(context2.key) ? values.get(context2.key) : context2.defaultValue
+    );
+    this.dialogsOpened.set(this.dialogsOpened.get() + 1);
+    return result;
+  }
+  /** Slack's confirmation dialog, in the window the popover is in. */
+  confirmHere(options) {
+    const { ConfirmationModal } = this.host.elements;
+    return new Promise((resolve) => {
+      let handle;
+      let settled = false;
+      const settle = (confirmed) => {
+        if (settled) return;
+        settled = true;
+        handle?.close();
+        resolve(confirmed);
+      };
+      this.dispatchHere("openModal", {
+        name: "HuddleFM",
+        isStackable: true,
+        element: /* @__PURE__ */ React.createElement(
+          ConfirmationModal,
+          {
+            title: options.title,
+            submitButtonText: options.confirmText,
+            cancelButtonText: "Cancel",
+            submitButtonType: options.danger ? "danger" : "primary",
+            showCancelButton: true,
+            showSubmitButton: true,
+            onSubmit: () => settle(true),
+            onCancel: () => settle(false),
+            onClose: () => settle(false)
+          },
+          options.body ?? null
+        )
+      }).then((opened) => {
+        handle = opened;
+        if (!handle) settle(false);
+      }).catch((err) => {
+        this.host.log(`Couldn't open a dialog: ${err}`);
+        settle(false);
+      });
+    });
+  }
+  /**
+   * Opens HuddleFM's settings in Slack, as clicking Settings on its message
+   * does, so the modal can link accounts and everything else it offers.
+   */
+  async openSlackSettings(tab) {
+    const player = this.client.state.get()?.session.player;
+    if (!player) return false;
+    if (tab)
+      await Promise.race([
+        this.client.command({ type: "settings_tab", tab }),
+        new Promise((resolve) => setTimeout(resolve, SETTINGS_TAB_WAIT_MS))
+      ]);
+    const message = this.host.messages.raw(player.channel, player.ts);
+    const found = findButton(message?.blocks ?? [], "open_settings");
+    const profile = message?.bot_profile;
+    const botId = this.host.messages.botId(message);
+    const appId = message?.app_id ?? profile?.app_id;
+    const team = profile?.team_id ?? message?.team;
+    if (!found || !botId || !appId || !team) return false;
+    try {
+      await this.dispatchHere("sendActions", {
+        serviceId: botId,
+        appId,
+        serviceTeamId: team,
+        actions: [
+          {
+            actionId: found.element.action_id,
+            blockId: found.block.block_id,
+            text: found.element.text,
+            value: found.element.value,
+            type: "button"
+          }
+        ],
+        container: {
+          type: "message",
+          messageTs: player.ts,
+          channelId: player.channel,
+          isEphemeral: false
+        }
+      });
+      return true;
+    } catch (err) {
+      this.host.log(`Couldn't open Slack's settings: ${err}`);
+      return false;
+    }
+  }
+};
+var modCss = `
+/* In the huddle's window the popover is in Slack's layer above full
+   screen, over the tooltips' own, which would hide its buttons' tooltips */
+.c-popover:has(.c-tooltip__tip) {
+  z-index: 1054;
+}
+/* the room above the bar, which the panel grows up into */
+.huddlefm-popover {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.huddlefm-popover > .huddlefm-panel {
+  max-height: 100%;
+}
+.huddlefm-toolbar {
+  display: inline-flex;
+  align-items: center;
+}
+.huddlefm-collapsed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--dt_color-content-sec, #454447);
+  font-size: 13px;
+}
+.huddlefm-collapsed span {
+  flex: 1 1 140px;
+}
+`;
+function findButton(blocks, actionId) {
+  for (const block of blocks) {
+    for (const element of [...block.elements ?? [], block.accessory])
+      if (element?.action_id === actionId) return { block, element };
+    const nested = findButton(block.child_blocks ?? [], actionId);
+    if (nested) return nested;
+  }
+}
+function thunkContexts(node) {
+  const values = /* @__PURE__ */ new Map();
+  if (!node) return values;
+  const key = Object.keys(node).find((name) => name.startsWith("__reactFiber$"));
+  for (let fiber = key ? node[key] ?? null : null; fiber; fiber = fiber.return) {
+    const type = fiber.type;
+    if (typeof type !== "function" && typeof type !== "object") continue;
+    if (type?.displayName !== "ThunkContextProvider") continue;
+    const { contextKey, value } = fiber.memoizedProps ?? {};
+    if (contextKey && !values.has(contextKey)) values.set(contextKey, value);
+  }
+  return values;
+}
+function slackKit(host, confirm) {
+  const { SvgIcon, Button, Tooltip, BasicSelect, Checkbox, Label } = host.elements;
+  const { FormTextInput, IconButtonBase, Avatar: Avatar2 } = host.elements;
+  const { Hint, InlineAlert, MenuTrigger, MenuFromTemplate } = host.elements;
+  const { TabsWithWindow } = host.elements;
+  return {
+    Icon: ({ name, size }) => /* @__PURE__ */ React.createElement(SvgIcon, { name, size }),
+    Button: ({ type, size, onClick, disabled, className, children }) => /* @__PURE__ */ React.createElement(Button, { type, size, onClick, disabled, className }, children),
+    IconButton: ({ label, tip: tip2, icon, onClick, size = "medium", className, disabled }) => /* @__PURE__ */ React.createElement(Tooltip, { tip: tip2 ?? label, delay: 300 }, /* @__PURE__ */ React.createElement(
+      IconButtonBase,
+      {
+        size,
+        className: [className, disabled && "huddlefm-off"].filter(Boolean).join(" "),
+        "aria-label": disabled ? `${label}, unavailable` : label,
+        onClick
+      },
+      /* @__PURE__ */ React.createElement(SvgIcon, { name: icon, size: size === "small" ? 16 : 20 })
+    )),
+    Tooltip: ({ tip: tip2, position, delay, children }) => /* @__PURE__ */ React.createElement(Tooltip, { tip: tip2, position, delay }, children),
+    Select: ({ id: id2, options, value, onChange, label, disabled }) => /* @__PURE__ */ React.createElement(
+      BasicSelect,
+      {
+        selectId: id2,
+        options,
+        selectedOption: options.find((option) => option.value === value),
+        onSelectionChange: (option) => onChange(option.value),
+        width: "100%",
+        size: "small",
+        ariaLabel: label,
+        isDisabled: disabled
+      }
+    ),
+    Checkbox: ({ checked, onChange, label, disabled }) => /* @__PURE__ */ React.createElement(Label, { text: label, type: "inline", className: "huddlefm-check" }, /* @__PURE__ */ React.createElement(
+      Checkbox,
+      {
+        checked,
+        disabled,
+        onChange: (event) => onChange(event.currentTarget.checked)
+      }
+    )),
+    TextInput: ({ value, onChange, onKeyDown, placeholder, autoFocus }) => /* @__PURE__ */ React.createElement(
+      FormTextInput,
+      {
+        value,
+        onChange,
+        onKeyDown,
+        placeholder,
+        size: "small",
+        autoFocus
+      }
+    ),
+    Menu: ({ items, children }) => /* @__PURE__ */ React.createElement(
+      MenuTrigger,
+      {
+        position: "bottom-right",
+        renderMenu: (menuProps) => /* @__PURE__ */ React.createElement(
+          MenuFromTemplate,
+          {
+            ...menuProps,
+            template: items.map(
+              (item, index) => "separator" in item ? { key: String(index), type: "separator" } : {
+                key: String(index),
+                label: item.label,
+                danger: item.danger,
+                click: item.onClick
+              }
+            )
+          }
+        )
+      },
+      children
+    ),
+    Avatar: ({ userId, size }) => /* @__PURE__ */ React.createElement(Avatar2, { userId, size, isInteractive: false }),
+    Tabs: ({ label, tabs, current, onChange }) => /* @__PURE__ */ React.createElement(TabsWithWindow, { ariaLabel: label, tabs, currentTabId: current, onTabChange: onChange }),
+    Hint: ({ children }) => /* @__PURE__ */ React.createElement(Hint, null, children),
+    Alert: ({ children }) => /* @__PURE__ */ React.createElement(InlineAlert, null, children),
+    confirm
+  };
+}
+
+// huddlefm/host.tsx
+init_define_SLICK_CHANGELOG();
+init_store();
+async function createHuddleFmHost({
+  api,
+  getCallState,
+  options,
+  log
+}) {
+  const botUserKey = `botUserId:${api.members.getCurrentMemberId() ?? ""}`;
+  const botUser = new Store(await api.storage.get(botUserKey, ""));
+  return {
+    client: "slick",
+    options,
+    log,
+    setStyle: (css) => {
+      api.setStyle(css);
+    },
+    patchComponent: (name, replace) => {
+      api.patchComponent(name, replace);
+    },
+    elements: slackElements(api),
+    waitForExport: (match) => api.waitForExport(match),
+    waitForThunkCreator: (name) => api.redux.waitForThunkCreator(name),
+    dispatchThunk: (name, ...args) => api.redux.dispatchThunk(name, ...args),
+    getStore: () => api.redux.getStore(),
+    members: {
+      selfId: () => api.members.getCurrentMemberId(),
+      get: (userId) => api.members.getMember(userId),
+      use: (userId) => api.members.useMember(userId)
+    },
+    messages: {
+      raw: (channel, ts) => api.messages.getRawMessage(channel, ts),
+      botId: (message) => api.messages.getMessageBotId(message)
+    },
+    userAPI: (method, params) => api.userAPI(method, params, { signal: api.signal }),
+    // Better Huddles' own call is the huddle the bot is invited to; Slack's
+    // own notion of one isn't consulted, as it doesn't know about this call.
+    activeHuddleChannel: () => {
+      const state = getCallState();
+      return state && state.status === "connected" ? state.channelId : void 0;
+    },
+    botUser: {
+      get: botUser.get,
+      set: (userId) => {
+        botUser.set(userId);
+        api.storage.set(botUserKey, userId).catch(() => {
+        });
+      },
+      use: () => botUser.use()
+    }
+  };
+}
+function slackElements(api) {
+  const component = (name, marker) => {
+    const filter = marker ? (exp) => {
+      if (nameOf(exp) !== name) return false;
+      try {
+        return api.getComponentSource(exp).includes(marker);
+      } catch {
+        return false;
+      }
+    } : void 0;
+    const found = new Store(void 0);
+    let looked = false;
+    const Lazy = (props) => {
+      if (!looked) {
+        looked = true;
+        try {
+          found.set(api.getComponent(name, false, filter));
+        } catch {
+          api.waitForComponent(name, filter).then((Component2) => found.set(Component2));
+        }
+      }
+      const Component = found.use();
+      return Component ? /* @__PURE__ */ React.createElement(Component, { ...props }) : null;
+    };
+    Lazy.displayName = `HuddleFM(${name})`;
+    return Lazy;
+  };
+  return {
+    SvgIcon: component("SvgIcon"),
+    Button: component("Button", '"c-button"'),
+    Tooltip: component("Tooltip", '"data-sk":"tooltip"'),
+    IconButtonBase: component("IconButtonBase"),
+    BasicSelect: component("BasicSelect"),
+    Checkbox: component("Checkbox"),
+    Label: component("Label", '"c-label"'),
+    FormTextInput: component("FormTextInput"),
+    Avatar: component("ConnectedBaseAvatar"),
+    Hint: component("Hint"),
+    InlineAlert: component("InlineAlert"),
+    Popover: component("Popover", '"c-popover"'),
+    ConfirmationModal: component("ConfirmationModal"),
+    MenuTrigger: component("MenuTrigger"),
+    MenuFromTemplate: component("MenuFromTemplate"),
+    TabsWithWindow: component("TabsWithWindow")
+  };
+}
+function nameOf(exp) {
+  if (!exp || typeof exp !== "function" && typeof exp !== "object") return void 0;
+  const value = exp;
+  if (typeof exp === "function") return value.displayName || value.name;
+  if (value.$$typeof === /* @__PURE__ */ Symbol.for("react.memo")) return value.displayName || nameOf(value.type);
+  if (value.$$typeof === /* @__PURE__ */ Symbol.for("react.forward_ref"))
+    return value.displayName || value.render?.displayName || value.render?.name;
 }
 
 // huddleInvite.ts
@@ -48567,8 +51821,11 @@ function CaptionLineView({ line }) {
 }
 function Captions() {
   const state = useCallState();
+  const { huddleFm } = useHuddleUi();
+  const hideBot = huddleFm?.useHideCaptions() ?? false;
+  const botUser = huddleFm?.useBot();
   const [now, setNow] = React.useState(() => Date.now());
-  const lines = captionLines(state.captions).filter((line) => now - line.updatedAt < LINE_LIFETIME_MS).slice(-VISIBLE_LINES);
+  const lines = captionLines(state.captions).filter((line) => now - line.updatedAt < LINE_LIFETIME_MS && !(hideBot && line.userId === botUser)).slice(-VISIBLE_LINES);
   const nextExpiry = lines.length ? Math.min(...lines.map((line) => line.updatedAt)) + LINE_LIFETIME_MS : 0;
   React.useEffect(() => setNow(Date.now()), [state.captions]);
   React.useEffect(() => {
@@ -48920,7 +52177,7 @@ function InvitePeople() {
   const [sending, setSending] = React.useState(false);
   const [copying, setCopying] = React.useState(false);
   const [errorMessage, setError] = React.useState("");
-  const [notice, setNotice] = React.useState("");
+  const [notice2, setNotice] = React.useState("");
   const busy = React.useRef(false);
   const roomId = React.useRef("");
   const close = () => {
@@ -49122,7 +52379,7 @@ function InvitePeople() {
           );
         }) : /* @__PURE__ */ React.createElement("p", null, "No people found. Try a different name.")
       ),
-      /* @__PURE__ */ React.createElement("div", { className: "sbh-invite-feedback", "aria-live": "polite" }, errorMessage && /* @__PURE__ */ React.createElement("p", { role: "alert" }, errorMessage), notice && /* @__PURE__ */ React.createElement("p", { role: "status" }, notice)),
+      /* @__PURE__ */ React.createElement("div", { className: "sbh-invite-feedback", "aria-live": "polite" }, errorMessage && /* @__PURE__ */ React.createElement("p", { role: "alert" }, errorMessage), notice2 && /* @__PURE__ */ React.createElement("p", { role: "status" }, notice2)),
       /* @__PURE__ */ React.createElement("footer", { className: "sbh-invite-actions" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "sbh-invite-copy", disabled: copying, onClick: () => void copyLink() }, /* @__PURE__ */ React.createElement(Icon, { name: "link", size: 16 }), copying ? "Copying\u2026" : "Copy huddle link"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sbh-text-button", onClick: close }, "Cancel"), /* @__PURE__ */ React.createElement("button", { type: "submit", className: "sbh-text-button sbh-invite-send", disabled: sending || !selected.length }, sending ? "Sending\u2026" : selected.length > 1 ? `Send ${selected.length} invites` : "Send invite"))
     )
   ));
@@ -49379,6 +52636,11 @@ function HandButton({ onControlError }) {
     }
   );
 }
+function HuddleFmButton() {
+  const { huddleFm } = useHuddleUi();
+  if (!huddleFm) return null;
+  return /* @__PURE__ */ React.createElement(huddleFm.Bar, { className: "sbh-control", onClassName: "sbh-control sbh-control--active" });
+}
 function LeaveButton() {
   const { call } = useHuddleUi();
   return /* @__PURE__ */ React.createElement(ControlButton, { label: "Leave huddle", icon: "phone-off", tone: "danger", onClick: () => void call.leave() });
@@ -49445,7 +52707,7 @@ function Controls({ onControlError, fullscreen, onToggleFullscreen, onToggleSett
   }, [more, hasMore]);
   const state = useCallState();
   const connected = state.status === "connected";
-  const run = (prefix, control) => () => control().catch((error) => onControlError(prefix, error));
+  const run2 = (prefix, control) => () => control().catch((error) => onControlError(prefix, error));
   const buttons = {
     pinMic: /* @__PURE__ */ React.createElement(MuteButton, null),
     pinCamera: /* @__PURE__ */ React.createElement(
@@ -49456,7 +52718,7 @@ function Controls({ onControlError, fullscreen, onToggleFullscreen, onToggleSett
         pressed: state.cameraOn,
         tone: state.cameraOn ? "active" : "default",
         disabled: !connected,
-        onClick: run("Couldn't change the camera", call.toggleCamera)
+        onClick: run2("Couldn't change the camera", call.toggleCamera)
       }
     ),
     pinShare: /* @__PURE__ */ React.createElement(
@@ -49467,7 +52729,7 @@ function Controls({ onControlError, fullscreen, onToggleFullscreen, onToggleSett
         pressed: state.screenSharing,
         tone: state.screenSharing ? "active" : "default",
         disabled: !connected,
-        onClick: run("Couldn't change screen sharing", call.toggleScreenShare)
+        onClick: run2("Couldn't change screen sharing", call.toggleScreenShare)
       }
     ),
     pinCaptions: /* @__PURE__ */ React.createElement(
@@ -49478,7 +52740,7 @@ function Controls({ onControlError, fullscreen, onToggleFullscreen, onToggleSett
         pressed: state.captionsOn,
         tone: state.captionsOn ? "active" : "default",
         disabled: !connected,
-        onClick: run("Couldn't turn on captions", call.toggleCaptions)
+        onClick: run2("Couldn't turn on captions", call.toggleCaptions)
       }
     ),
     pinHand: /* @__PURE__ */ React.createElement(HandButton, { onControlError }),
@@ -49493,6 +52755,7 @@ function Controls({ onControlError, fullscreen, onToggleFullscreen, onToggleSett
     ),
     pinSettings: /* @__PURE__ */ React.createElement(ControlButton, { label: "Huddle settings", icon: "settings", onClick: onToggleSettings }),
     pinThread: /* @__PURE__ */ React.createElement(ThreadButton, { onControlError }),
+    pinHuddleFm: /* @__PURE__ */ React.createElement(HuddleFmButton, null),
     pinTopic: /* @__PURE__ */ React.createElement(HuddleTopic, null),
     pinInvite: /* @__PURE__ */ React.createElement(InvitePeople, null)
   };
@@ -50121,12 +53384,14 @@ function useElementSize(ref) {
   return size;
 }
 function Stage({ onControlError, onToggleSettings }) {
-  const { call, useParticipantSide, useCompactNoVideo, useHideNonVideo, useShowTalking, useTalkHold } = useHuddleUi();
+  const { call, useParticipantSide, useCompactNoVideo, useHideNonVideo, useShowTalking, useTalkHold, huddleFm } = useHuddleUi();
   const participantSide = useParticipantSide();
   const compact = useCompactNoVideo();
   const hideNonVideo = useHideNonVideo();
   const showTalking = useShowTalking();
   const talkHold = useTalkHold();
+  const hideBotTile = huddleFm?.useHideTile() ?? false;
+  const botUser = huddleFm?.useBot();
   const [expandedKey, setExpandedKey] = React.useState(null);
   const [compactKeys, setCompactKeys] = React.useState([]);
   const state = useCallState();
@@ -50155,8 +53420,11 @@ function Stage({ onControlError, onToggleSettings }) {
   const stageRef = React.useRef(null);
   const stageSize = useElementSize(stageRef);
   const [videoRatios, setVideoRatios] = React.useState({});
-  const others = state.participants.filter((userId) => userId !== state.localUserId);
-  const entries = state.status === "connected" ? buildStageEntries(state.tiles, others, state.localUserId, {
+  const others = state.participants.filter(
+    (userId) => userId !== state.localUserId && !(hideBotTile && botUser === userId)
+  );
+  const tiles = hideBotTile && botUser ? state.tiles.filter((tile) => tile.userId !== botUser || tile.isContent) : state.tiles;
+  const entries = state.status === "connected" ? buildStageEntries(tiles, others, state.localUserId, {
     hideNonVideo,
     raisedHands: state.raisedHands,
     showTalking,
@@ -50344,7 +53612,7 @@ function parseWindowRect(saved, viewport2) {
 // ui/CallWindow.tsx
 var RECT_STORAGE_KEY = "slick-better-huddles:window";
 var DURATION_TICK_MS = 15e3;
-var NOTICE_MS = 6e3;
+var NOTICE_MS2 = 6e3;
 var viewport = (view) => ({ width: view.innerWidth, height: view.innerHeight });
 function loadRect(view) {
   try {
@@ -50425,12 +53693,12 @@ function useNow(intervalMs, active) {
   return now;
 }
 function useNotice(log) {
-  const [notice, setNotice] = React.useState("");
+  const [notice2, setNotice] = React.useState("");
   React.useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(""), NOTICE_MS);
+    if (!notice2) return;
+    const timer = setTimeout(() => setNotice(""), NOTICE_MS2);
     return () => clearTimeout(timer);
-  }, [notice]);
+  }, [notice2]);
   const report = React.useCallback(
     (prefix, error) => {
       const message = `${prefix}: ${error?.message ?? String(error)}`;
@@ -50439,7 +53707,7 @@ function useNotice(log) {
     },
     [log]
   );
-  return { notice, report };
+  return { notice: notice2, report };
 }
 function CallFailure({ message, log, onClose }) {
   return /* @__PURE__ */ React.createElement("div", { className: "sbh-failure", role: "alert" }, /* @__PURE__ */ React.createElement("p", null, message), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sbh-text-button", onClick: onClose }, "Close"), /* @__PURE__ */ React.createElement(CallLogPanel, { log }));
@@ -50476,11 +53744,15 @@ function SignalIndicator({
 }
 function useCallMeta() {
   const state = useCallState();
+  const { huddleFm } = useHuddleUi();
   const now = useNow(DURATION_TICK_MS, state.status === "connected");
+  const hideBotTile = huddleFm?.useHideTile() ?? false;
+  const botUser = huddleFm?.useBot();
   if (state.status === "failed") return "Not connected";
   if (state.status !== "connected") return "Connecting\u2026";
   if (state.connectionHealth === "reconnecting") return "Reconnecting\u2026";
-  return `${peopleCountLabel(state.participants.length)} \xB7 ${formatHuddleDuration((now - state.connectedAt) / 1e3)}`;
+  const people = hideBotTile ? state.participants.filter((userId) => userId !== botUser).length : state.participants.length;
+  return `${peopleCountLabel(people)} \xB7 ${formatHuddleDuration((now - state.connectedAt) / 1e3)}`;
 }
 function PresentationButton() {
   const { detached, moveCall } = useHuddleUi();
@@ -50591,7 +53863,7 @@ function CallWindow() {
     windowRef,
     autoHideControls && !settingsOpen && layout !== "minimized" && state.status === "connected"
   );
-  const { notice, report } = useNotice(call.log);
+  const { notice: notice2, report } = useNotice(call.log);
   const { fullscreen, toggle: toggleFullscreen } = useFullscreen(windowRef);
   React.useEffect(() => {
     if (layout === "minimized") call.setVideoDisplayHeight(0);
@@ -50642,7 +53914,7 @@ function CallWindow() {
     },
     /* @__PURE__ */ React.createElement(WindowHeader, { onPointerDown: floating ? onMoveStart : void 0 }, !fullscreen && /* @__PURE__ */ React.createElement(React.Fragment, null, !detached && /* @__PURE__ */ React.createElement(InlineLayoutSelect, null), /* @__PURE__ */ React.createElement(PresentationButton, null))),
     /* @__PURE__ */ React.createElement("div", { className: "sbh-body" }, state.status === "failed" ? /* @__PURE__ */ React.createElement(CallFailure, { message: state.message, log: call.log, onClose: call.dismiss }) : /* @__PURE__ */ React.createElement(Stage, { onControlError: report, onToggleSettings: toggleSettings }), state.status === "connected" && state.captionsOn && /* @__PURE__ */ React.createElement(Captions, null), settingsMounted && state.status !== "failed" && /* @__PURE__ */ React.createElement(SettingsPanel, { hidden: !settingsOpen, onClose: () => setSettingsOpen(false), onControlError: report })),
-    state.status !== "failed" && /* @__PURE__ */ React.createElement("footer", { className: "sbh-footer" }, notice && /* @__PURE__ */ React.createElement("p", { className: "sbh-notice", role: "status" }, notice), /* @__PURE__ */ React.createElement(
+    state.status !== "failed" && /* @__PURE__ */ React.createElement("footer", { className: "sbh-footer" }, notice2 && /* @__PURE__ */ React.createElement("p", { className: "sbh-notice", role: "status" }, notice2), /* @__PURE__ */ React.createElement(
       Controls,
       {
         onControlError: report,
@@ -51140,6 +54412,8 @@ var CALL_WINDOW_CSS = `
 .sbh-control--warning:hover:not(:disabled) { filter: brightness(0.9); }
 .sbh-control--danger, .sbh-control--danger:hover:not(:disabled) { width: 52px; border-radius: 26px; background: var(--sbh-danger); color: #ffffff; }
 .sbh-control--active:hover:not(:disabled), .sbh-control--danger:hover:not(:disabled) { filter: brightness(1.1); }
+/* HuddleFM's bar holds the song beside its controls, so it's a pill, not a round button. */
+.sbh-controls .huddlefm-bar { border-radius: 999px; }
 .sbh-failure {
   display: grid;
   align-content: center;
@@ -51517,14 +54791,15 @@ var isReactDomClient = (exp) => {
   return typeof exp.hydrateRoot === "function" || String(createRoot).includes("formatProdErrorMessage(299)");
 };
 var BetterHuddles = class extends import_slick.SlickPlugin {
-  static requiredAPIs = ["redux", "members", "channels"];
+  static requiredAPIs = ["redux", "members", "channels", "messages"];
   static id = id;
   static pluginName = pluginName;
   static description = description;
   static category = category;
   static defaultEnabled = defaultEnabled;
   static settings = settings;
-  // Moving the call UI must not restart its media session.
+  // Moving the call UI must not restart its media session, and neither must
+  // HuddleFM's settings: a restart mid-call would hang up the call.
   static liveSettings = [
     "layout",
     "skipPreview",
@@ -51535,6 +54810,10 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
     "talkHold",
     "compactControls",
     "autoHideControls",
+    "huddleFmCollapsePlayer",
+    "huddleFmHideTile",
+    "huddleFmHideCaptions",
+    "huddleFmMediaKeys",
     ...buttonKeys
   ];
   call = null;
@@ -51544,6 +54823,8 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
   unsubscribeCall = null;
   preview = null;
   previewWindow = null;
+  huddleFmMod = null;
+  slackChrome = null;
   // Mirrors the setting so the open call window re-lays out when it changes.
   participantSide = createValueStore("right");
   toolbar = createValueStore({
@@ -51555,12 +54836,17 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
   hideNonVideo = createValueStore(false);
   showTalking = createValueStore(true);
   talkHold = createValueStore(5);
+  // HuddleFM's settings, mirrored so the call window follows them live.
+  huddleFmCollapsePlayer = createValueStore(true);
+  huddleFmHideTile = createValueStore(false);
+  huddleFmHideCaptions = createValueStore(true);
+  huddleFmMediaKeys = createValueStore(true);
   inlineLayout = createValueStore("page");
   // Kept while the pane is closed, so the toolbar can count new replies.
   thread = createValueStore(null);
   focusThreadComposer = false;
   slackThread = null;
-  start() {
+  async start() {
     this.api.setStyle(CALL_WINDOW_CSS);
     this.toolbar.set({
       compactControls: this.config.compactControls !== false,
@@ -51573,10 +54859,37 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
     this.compactNoVideo.set(this.config.compactNoVideo !== false);
     this.participantSide.set(this.config.participantSide);
     this.inlineLayout.set(this.config.layout === "separate" ? "page" : this.config.layout);
+    this.huddleFmCollapsePlayer.set(this.config.huddleFmCollapsePlayer !== false);
+    this.huddleFmHideTile.set(!!this.config.huddleFmHideTile);
+    this.huddleFmHideCaptions.set(this.config.huddleFmHideCaptions !== false);
+    this.huddleFmMediaKeys.set(this.config.huddleFmMediaKeys !== false);
     const teams = () => candidateTeams(readLocalConfigTeams(), routeTeamId(location.pathname));
+    try {
+      const host = await createHuddleFmHost({
+        api: this.api,
+        getCallState: () => this.call?.state.get(),
+        options: this.huddleFmOptions(),
+        log: (text) => this.log(text)
+      });
+      if (!this.api.isActive()) return;
+      this.huddleFmMod = new HuddleFMMod(host);
+      this.huddleFmMod.start();
+    } catch (error) {
+      this.huddleFmMod = null;
+      console.warn("[slick] [Better Huddles] HuddleFM could not start; huddles work without it:", error);
+    }
+    const createMedia = async (options) => createMediaSession({
+      ...options,
+      callbacks: {
+        ...options.callbacks,
+        onHuddleFmChannel: (send) => this.huddleFmMod?.channelConnected(send),
+        onHuddleFmMessage: (message) => this.huddleFmMod?.channelMessage(message),
+        onHuddleFmEnded: () => this.huddleFmMod?.channelDisconnected()
+      }
+    });
     const call = createHuddleCall({
       teams,
-      createMedia: createMediaSession,
+      createMedia,
       preferences: loadPreferences(localStorage),
       savePreferences: (preferences) => savePreferences(localStorage, preferences)
     });
@@ -51667,11 +54980,17 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
     this.talkHold.set(this.config.talkHold);
     this.compactNoVideo.set(this.config.compactNoVideo !== false);
     this.participantSide.set(this.config.participantSide);
+    this.huddleFmCollapsePlayer.set(this.config.huddleFmCollapsePlayer !== false);
+    this.huddleFmHideTile.set(!!this.config.huddleFmHideTile);
+    this.huddleFmHideCaptions.set(this.config.huddleFmHideCaptions !== false);
+    this.huddleFmMediaKeys.set(this.config.huddleFmMediaKeys !== false);
     if (changed.includes("layout") && this.config.layout !== "separate") this.inlineLayout.set(this.config.layout);
     if (changed.includes("layout") && this.call && this.call.state.get().status !== "idle")
       this.presentation?.show(this.config.layout === "separate");
   }
   async stop() {
+    this.huddleFmMod?.stop();
+    this.huddleFmMod = null;
     this.preview = null;
     this.previewWindow = null;
     this.unsubscribeCall?.();
@@ -51753,24 +55072,67 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
       previous = status;
     });
   }
-  /** Slack's thread pane, once its chunk has loaded; until then threads open in Slack itself. */
-  findSlackThread() {
-    if (this.slackThread) return this.slackThread;
+  /**
+   * Slack's own chrome for panes rendered outside its React tree: the team's
+   * store, window context and drag-and-drop, plus the per-window modal
+   * container and clipboard handler its menus and dialogs need. Once its
+   * chunk has loaded; until then, panes open in Slack itself.
+   */
+  findSlackWindowChrome() {
+    if (this.slackChrome) return this.slackChrome;
     const Provider = this.api.getExport(isChildWindowProvider);
-    const Thread = this.api.getExport(isThreadPane(this.api.getValueSource));
     const Modals = this.api.getExport(isModalContainer);
     const Clipboard = this.api.getExport(isClipboardHandler);
     const WindowContext = this.api.getExport(isWindowContext);
-    if (!Provider || !Thread || !Modals || !WindowContext) return null;
-    this.slackThread = createSlackThread({
+    if (!Provider || !Modals || !WindowContext) return null;
+    this.slackChrome = createSlackWindowChrome({
       Provider,
-      Thread,
       Modals,
       Clipboard,
       WindowContext,
       teamId: () => this.api.redux.getRawState()?.selfTeamIds?.teamId
     });
+    return this.slackChrome;
+  }
+  /** Slack's thread pane, once its chunk has loaded; until then threads open in Slack itself. */
+  findSlackThread() {
+    if (this.slackThread) return this.slackThread;
+    const Thread = this.api.getExport(isThreadPane(this.api.getValueSource));
+    const chrome = this.findSlackWindowChrome();
+    if (!Thread || !chrome) return null;
+    this.slackThread = createSlackThread({ Thread, chrome });
     return this.slackThread;
+  }
+  /** HuddleFM's options, read live each time the mod follows them. */
+  huddleFmOptions() {
+    const { huddleFmCollapsePlayer, huddleFmHideTile, huddleFmHideCaptions, huddleFmMediaKeys } = this;
+    return {
+      get collapsePlayer() {
+        return huddleFmCollapsePlayer.get();
+      },
+      get hideTile() {
+        return huddleFmHideTile.get();
+      },
+      get hideCaptions() {
+        return huddleFmHideCaptions.get();
+      },
+      get mediaKeys() {
+        return huddleFmMediaKeys.get();
+      }
+    };
+  }
+  /** HuddleFM in the call window: its bar, with the bot left out of the stage and captions. */
+  huddleFmServices(doc) {
+    const mod = this.huddleFmMod;
+    if (!mod) return null;
+    const chrome = this.findSlackWindowChrome();
+    const Bar = chrome ? ({ className, onClassName }) => /* @__PURE__ */ React.createElement(chrome.view, { view: doc.defaultView }, /* @__PURE__ */ React.createElement(mod.Bar, { className, onClassName })) : mod.Bar;
+    return {
+      Bar,
+      useBot: () => mod.useBotUserId(),
+      useHideTile: () => React.useSyncExternalStore(this.huddleFmHideTile.subscribe, this.huddleFmHideTile.get),
+      useHideCaptions: () => React.useSyncExternalStore(this.huddleFmHideCaptions.subscribe, this.huddleFmHideCaptions.get)
+    };
   }
   services(call, doc, detached) {
     const { members, channels } = this.api;
@@ -51901,7 +55263,8 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
       useTalkHold: () => React.useSyncExternalStore(this.talkHold.subscribe, this.talkHold.get),
       setTalkHold: (seconds) => {
         void this.api.settings.set("talkHold", seconds);
-      }
+      },
+      huddleFm: this.huddleFmServices(doc)
     };
   }
 };
