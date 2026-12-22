@@ -4,6 +4,32 @@ Standalone builds of Slick plugins, installable without waiting for a Slick rele
 
 This branch was previously named `locale-lock-plugin`. Plugin installs pointing at the old name stop updating, so if you installed a plugin before the rename, reinstall it from the URL below to keep receiving updates.
 
+## Better Huddles
+
+A lighter huddle client with its own window, optional in-page controls, and a direct Chime connection. This build includes two changes proposed upstream in [3kh0/slick#633](https://github.com/3kh0/slick/pull/633):
+
+- Joining a huddle without a microphone no longer fails. You join listening-only with the mic button greyed out, and a microphone plugged in during the call starts muted until you press the mic button.
+- **Show talking participants** keeps camera-off participants visible while they are talking when **Hide non-video participants** is on. It is on by default.
+
+**Desktop app** — in Slack, open **Preferences → Install plugins → From a URL** and paste:
+
+```
+https://raw.githubusercontent.com/kanokid/slick/plugins/BetterHuddles.js
+```
+
+**Browser (userscript manager)** — install in Tampermonkey or Violentmonkey with this URL:
+
+```
+https://raw.githubusercontent.com/kanokid/slick/plugins/BetterHuddles.user.js
+```
+
+### Settings
+
+- **Hide non-video participants** — off by default. Hides camera-off participants except people with raised hands and screen shares.
+- **Show talking participants** — on by default. Keeps anyone who is talking visible while non-video participants are hidden.
+
+The source lives on the [`fix/betterhuddles-no-mic`](https://github.com/kanokid/slick/tree/fix/betterhuddles-no-mic) branch, proposed upstream in [3kh0/slick#633](https://github.com/3kh0/slick/pull/633). Better Huddles is built into Slick itself, so a stock Slick build refuses to install a user copy with the same plugin id; these standalone files are for builds where the built-in copy is removed, or for testing the changes before they land upstream.
+
 ## UI Fixes
 
 General fixes for Slack's UI. The thread pane fix stops the channel header from stretching across the thread and cutting it off: the header stays over the channel only, and the thread pane gets the full window height like before, in pop-out windows too.
