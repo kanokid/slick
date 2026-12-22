@@ -19,6 +19,7 @@ import {
   type VoiceFocusTransformDevice,
 } from './chimeSdk.ts';
 import { transcriptResultFrom } from '../captions.ts';
+import { TOPIC } from '../huddlefm/protocol.ts';
 import { createChimeVideoControls } from './chimeVideo.ts';
 import { createHandRaiseControls } from './handRaise.ts';
 import { createAudioDeviceControls, restoreAudioOutput, type NoiseSuppressor } from './audioDevices.ts';
@@ -307,6 +308,8 @@ export async function createChimeMediaSession(options: MediaSessionOptions): Pro
     if (stopped) return;
     stopped = true;
     hands.stop();
+    audioVideo.realtimeUnsubscribeFromReceiveDataMessage(TOPIC);
+    options.callbacks.onHuddleFmEnded?.();
     stopMicWatch();
     stopSpeakers?.();
     stopSpeakers = null;
@@ -373,6 +376,12 @@ export async function createChimeMediaSession(options: MediaSessionOptions): Pro
     audioVideo.start();
     await started;
     hands.start();
+    // HuddleFM rides the huddle's own data channel on its topic: its messages
+    // come through here, and the send handoff reaches the HuddleFM mod.
+    audioVideo.realtimeSubscribeToReceiveDataMessage(TOPIC, (message) =>
+      options.callbacks.onHuddleFmMessage?.(message),
+    );
+    options.callbacks.onHuddleFmChannel?.((data) => audioVideo.realtimeSendDataMessage(TOPIC, data));
     if (options.startMuted || micMissing) audioVideo.realtimeMuteLocalAudio();
     else audioVideo.realtimeUnmuteLocalAudio();
     if (micMissing) watchForMicrophone();

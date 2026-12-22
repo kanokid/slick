@@ -1,4 +1,5 @@
 import type { TranscriptResult } from '../captions.ts';
+import type { DataMessage } from '../huddlefm/protocol.ts';
 
 /**
  * The media side of a huddle (audio, camera, screen share). Slack hands
@@ -45,6 +46,12 @@ export interface MediaCallbacks {
   onParticipantsChanged: (userIds: string[]) => void;
   /** A caption result from the meeting's transcription, sent whenever anyone in the huddle has captions on. */
   onTranscript: (result: TranscriptResult) => void;
+  /** The huddle's data channel opened, with a way to send on it (HuddleFM's, on its own topic). */
+  onHuddleFmChannel?: (send: (data: Uint8Array) => void) => void;
+  /** A message the huddle's data channel carried, from whoever sent it. */
+  onHuddleFmMessage?: (message: DataMessage) => void;
+  /** The huddle's data channel closed (the call ended, or the media session stopped). */
+  onHuddleFmEnded?: () => void;
 }
 
 /** One video stream to show. `tileId` is what `bindTile` attaches a <video> to. */

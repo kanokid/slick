@@ -51,6 +51,17 @@ export interface HuddleUiServices {
   /** Seconds a camera-off talker stays visible after going quiet, live (a hook). */
   useTalkHold: () => number;
   setTalkHold: (seconds: number) => void;
+  /** HuddleFM, when its mod is on: its bar for the toolbar, and its bot left out of tiles and captions. */
+  huddleFm: {
+    /** HuddleFM's own huddle bar: the song playing, and the rest behind its popover. */
+    Bar: React.ComponentType<{ className?: string; onClassName?: string }>;
+    /** The bot's user id, read live (a hook): `undefined` until one is known. */
+    useBot: () => string | undefined;
+    /** Hide the bot's tile from the stage, live (a hook). */
+    useHideTile: () => boolean;
+    /** Hide the bot's lines from the captions, live (a hook). */
+    useHideCaptions: () => boolean;
+  } | null;
 }
 
 // Created on first use: plugin modules load before Slack has published its React global.

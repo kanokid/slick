@@ -18,9 +18,13 @@ function CaptionLineView({ line }: { line: CaptionLine }) {
 /** The last few things people said, above the controls while your captions are on. */
 export function Captions() {
   const state = useCallState();
+  const { huddleFm } = useHuddleUi();
+  // HuddleFM's music isn't speech to read along with, so its lines go when asked.
+  const hideBot = huddleFm?.useHideCaptions() ?? false;
+  const botUser = huddleFm?.useBot();
   const [now, setNow] = React.useState(() => Date.now());
   const lines = captionLines(state.captions)
-    .filter((line) => now - line.updatedAt < LINE_LIFETIME_MS)
+    .filter((line) => now - line.updatedAt < LINE_LIFETIME_MS && !(hideBot && line.userId === botUser))
     .slice(-VISIBLE_LINES);
   const nextExpiry = lines.length ? Math.min(...lines.map((line) => line.updatedAt)) + LINE_LIFETIME_MS : 0;
 

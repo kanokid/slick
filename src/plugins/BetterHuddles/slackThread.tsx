@@ -35,20 +35,47 @@ export const isWindowContext = (exp: any) =>
 
 /** Slack's own thread pane, rendered for `view` from outside Slack's React tree. */
 export function createSlackThread({
-  Provider,
   Thread,
+  chrome,
+}: {
+  Thread: React.ComponentType<ThreadPaneProps>;
+  chrome: SlackWindowChrome;
+}): React.ComponentType<SlackThreadProps> {
+  return function SlackThread({ channelId, threadTs, view }) {
+    const key = `slick-huddle-thread-${channelId}-${threadTs}`;
+    return (
+      <chrome.view view={view}>
+        <Thread key={key} channelId={channelId} threadTs={threadTs} serializationKey={key} />
+      </chrome.view>
+    );
+  };
+}
+
+/** What Slack's panes rendered outside its own React tree need around them. */
+export interface SlackWindowChrome {
+  /** Wraps `children` for `view`: the team's store, window context, and the window's own modals and clipboard. */
+  view: React.ComponentType<{ view: Window; children?: React.ReactNode }>;
+}
+
+/**
+ * Slack's own chrome for a pane rendered outside its React tree: the team's
+ * store, window context and drag-and-drop, plus the per-window modal container
+ * and clipboard handler its menus and dialogs need, which the main window
+ * already mounts in Slack's own tree.
+ */
+export function createSlackWindowChrome({
+  Provider,
   Modals,
   Clipboard,
   WindowContext,
   teamId,
 }: {
   Provider: React.ComponentType<ChildWindowProviderProps>;
-  Thread: React.ComponentType<ThreadPaneProps>;
   Modals: React.ComponentType<{ windowId: string }>;
   Clipboard?: React.ComponentType;
   WindowContext: React.Context<WindowContextValue>;
   teamId: () => string | undefined;
-}): React.ComponentType<SlackThreadProps> {
+}): SlackWindowChrome {
   // The main window already mounts its own modal container and clipboard handler in Slack's tree.
   function WindowChrome() {
     const { windowId, isMainWindow } = React.useContext(WindowContext);
@@ -61,16 +88,17 @@ export function createSlackThread({
     );
   }
 
-  return function SlackThread({ channelId, threadTs, view }) {
-    const windowRef = React.useMemo(() => new WeakRef(view), [view]);
-    const team = teamId();
-    if (!team) throw new Error('Slack has no team loaded');
-    const key = `slick-huddle-thread-${channelId}-${threadTs}`;
-    return (
-      <Provider teamId={team} windowRef={windowRef} windowLabel="huddle-slick">
-        <Thread key={key} channelId={channelId} threadTs={threadTs} serializationKey={key} />
-        <WindowChrome />
-      </Provider>
-    );
+  return {
+    view: function SlackWindowView({ view, children }) {
+      const windowRef = React.useMemo(() => new WeakRef(view), [view]);
+      const team = teamId();
+      if (!team) throw new Error('Slack has no team loaded');
+      return (
+        <Provider teamId={team} windowRef={windowRef} windowLabel="huddle-slick">
+          {children}
+          <WindowChrome />
+        </Provider>
+      );
+    },
   };
 }

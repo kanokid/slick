@@ -40,12 +40,15 @@ interface StageProps {
 }
 
 export function Stage({ onControlError, onToggleSettings }: StageProps) {
-  const { call, useParticipantSide, useCompactNoVideo, useHideNonVideo, useShowTalking, useTalkHold } = useHuddleUi();
+  const { call, useParticipantSide, useCompactNoVideo, useHideNonVideo, useShowTalking, useTalkHold, huddleFm } =
+    useHuddleUi();
   const participantSide = useParticipantSide();
   const compact = useCompactNoVideo();
   const hideNonVideo = useHideNonVideo();
   const showTalking = useShowTalking();
   const talkHold = useTalkHold();
+  const hideBotTile = huddleFm?.useHideTile() ?? false;
+  const botUser = huddleFm?.useBot();
   const [expandedKey, setExpandedKey] = React.useState<string | null>(null);
   const [compactKeys, setCompactKeys] = React.useState<string[]>([]);
   const state = useCallState();
@@ -81,10 +84,16 @@ export function Stage({ onControlError, onToggleSettings }: StageProps) {
 
   // Chime reports you first; Slack's room list shows you last, after the people
   // already there. buildStageEntries appends the local user when they're missing from the list.
-  const others = state.participants.filter((userId) => userId !== state.localUserId);
+  // HuddleFM's tile goes when asked for, its screen share staying: its camera
+  // tile would otherwise show as one without a person behind it.
+  const others = state.participants.filter(
+    (userId) => userId !== state.localUserId && !(hideBotTile && botUser === userId),
+  );
+  const tiles =
+    hideBotTile && botUser ? state.tiles.filter((tile) => tile.userId !== botUser || tile.isContent) : state.tiles;
   const entries =
     state.status === 'connected'
-      ? buildStageEntries(state.tiles, others, state.localUserId, {
+      ? buildStageEntries(tiles, others, state.localUserId, {
           hideNonVideo,
           raisedHands: state.raisedHands,
           showTalking,

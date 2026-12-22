@@ -23,6 +23,7 @@ export const toolbarButtons = {
   pinFullscreen: pin('Full screen'),
   pinSettings: pin('Huddle settings'),
   pinThread: pin('Thread'),
+  pinHuddleFm: pin('HuddleFM'),
   pinTopic: pin('Topic'),
   pinInvite: pin('Invite people'),
 };
@@ -101,6 +102,30 @@ export const settings = {
     label: 'Compact participant strip',
     description:
       'Use a narrower participant strip during screen sharing. Photos stay square and cameras keep their video shape.',
+    default: true,
+  },
+  huddleFmCollapsePlayer: {
+    type: 'boolean',
+    label: "Shrink HuddleFM's message",
+    description: "Shrink HuddleFM's message in the huddle thread while it's in the huddle bar",
+    default: true,
+  },
+  huddleFmHideTile: {
+    type: 'boolean',
+    label: "Hide HuddleFM's tile",
+    description: "Leave HuddleFM out of the huddle window's stage. Its screen share in video mode still shows.",
+    default: false,
+  },
+  huddleFmHideCaptions: {
+    type: 'boolean',
+    label: "Hide captions of HuddleFM's music",
+    description: "Leave them out of the huddle window's captions.",
+    default: true,
+  },
+  huddleFmMediaKeys: {
+    type: 'boolean',
+    label: 'Media keys',
+    description: "Control HuddleFM with your keyboard's media keys, and show its song in your system's media controls",
     default: true,
   },
 } as const satisfies SettingsSchema;

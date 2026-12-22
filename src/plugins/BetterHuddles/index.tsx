@@ -8,13 +8,17 @@ import { readPreviewSelection, type PreviewSelection } from './preview.ts';
 import { findHuddleThread, type HuddleThread, type ThreadTarget } from './huddleThread.ts';
 import {
   createSlackThread,
+  createSlackWindowChrome,
   isChildWindowProvider,
   isClipboardHandler,
   isModalContainer,
   isThreadPane,
   isWindowContext,
   type SlackThreadProps,
+  type SlackWindowChrome,
 } from './slackThread.tsx';
+import { HuddleFMMod, type Options } from './huddlefm/mod.tsx';
+import { createHuddleFmHost } from './huddlefm/host.tsx';
 import { inviteHuddleMember, completeInviteSearch } from './huddleInvite.ts';
 import { loadHuddleTopic, setHuddleTopic } from './huddleTopic.ts';
 import { callWithFallback, candidateTeams, preferTeam, readLocalConfigTeams, routeTeamId } from './slackApi.ts';
@@ -38,14 +42,15 @@ const isReactDomClient = (exp: any): exp is ReactDomClient => {
 };
 
 export default class BetterHuddles extends SlickPlugin<typeof meta.settings> {
-  static readonly requiredAPIs = ['redux', 'members', 'channels'] as const;
+  static readonly requiredAPIs = ['redux', 'members', 'channels', 'messages'] as const;
   static readonly id = meta.id;
   static readonly pluginName = meta.pluginName;
   static readonly description = meta.description;
   static readonly category = meta.category;
   static readonly defaultEnabled = meta.defaultEnabled;
   static readonly settings = meta.settings;
-  // Moving the call UI must not restart its media session.
+  // Moving the call UI must not restart its media session, and neither must
+  // HuddleFM's settings: a restart mid-call would hang up the call.
   static readonly liveSettings = [
     'layout',
     'skipPreview',
@@ -56,6 +61,10 @@ export default class BetterHuddles extends SlickPlugin<typeof meta.settings> {
     'talkHold',
     'compactControls',
     'autoHideControls',
+    'huddleFmCollapsePlayer',
+    'huddleFmHideTile',
+    'huddleFmHideCaptions',
+    'huddleFmMediaKeys',
     ...meta.buttonKeys,
   ];
 
@@ -66,6 +75,8 @@ export default class BetterHuddles extends SlickPlugin<typeof meta.settings> {
   private unsubscribeCall: (() => void) | null = null;
   private preview: PreviewSelection | null = null;
   private previewWindow: Window | null = null;
+  private huddleFmMod: HuddleFMMod | null = null;
+  private slackChrome: SlackWindowChrome | null = null;
   // Mirrors the setting so the open call window re-lays out when it changes.
   private readonly participantSide = createValueStore<'left' | 'right'>('right');
   private readonly toolbar = createValueStore({
@@ -77,13 +88,18 @@ export default class BetterHuddles extends SlickPlugin<typeof meta.settings> {
   private readonly hideNonVideo = createValueStore(false);
   private readonly showTalking = createValueStore(true);
   private readonly talkHold = createValueStore(5);
+  // HuddleFM's settings, mirrored so the call window follows them live.
+  private readonly huddleFmCollapsePlayer = createValueStore(true);
+  private readonly huddleFmHideTile = createValueStore(false);
+  private readonly huddleFmHideCaptions = createValueStore(true);
+  private readonly huddleFmMediaKeys = createValueStore(true);
   private readonly inlineLayout = createValueStore<'page' | 'window' | 'minimized'>('page');
   // Kept while the pane is closed, so the toolbar can count new replies.
   private readonly thread = createValueStore<HuddleThread | null>(null);
   private focusThreadComposer = false;
   private slackThread: React.ComponentType<SlackThreadProps> | null = null;
 
-  start() {
+  async start() {
     this.api.setStyle(CALL_WINDOW_CSS);
     this.toolbar.set({
       compactControls: this.config.compactControls !== false,
@@ -96,10 +112,43 @@ export default class BetterHuddles extends SlickPlugin<typeof meta.settings> {
     this.compactNoVideo.set(this.config.compactNoVideo !== false);
     this.participantSide.set(this.config.participantSide);
     this.inlineLayout.set(this.config.layout === 'separate' ? 'page' : this.config.layout);
+    this.huddleFmCollapsePlayer.set(this.config.huddleFmCollapsePlayer !== false);
+    this.huddleFmHideTile.set(!!this.config.huddleFmHideTile);
+    this.huddleFmHideCaptions.set(this.config.huddleFmHideCaptions !== false);
+    this.huddleFmMediaKeys.set(this.config.huddleFmMediaKeys !== false);
     const teams = () => candidateTeams(readLocalConfigTeams(), routeTeamId(location.pathname));
+    // HuddleFM rides this plugin's own call: it reaches Slack through this
+    // api, and the huddle its Start invites it to is the one joined below.
+    // A mod that can't start leaves the huddle working without it.
+    try {
+      const host = await createHuddleFmHost({
+        api: this.api,
+        getCallState: () => this.call?.state.get(),
+        options: this.huddleFmOptions(),
+        log: (text) => this.log(text),
+      });
+      if (!this.api.isActive()) return;
+      this.huddleFmMod = new HuddleFMMod(host);
+      this.huddleFmMod.start();
+    } catch (error) {
+      this.huddleFmMod = null;
+      console.warn('[slick] [Better Huddles] HuddleFM could not start; huddles work without it:', error);
+    }
+    // HuddleFM talks to its bot on the call's own data channel, so its
+    // messages reach the mod however the media session was made.
+    const createMedia: typeof createMediaSession = async (options) =>
+      createMediaSession({
+        ...options,
+        callbacks: {
+          ...options.callbacks,
+          onHuddleFmChannel: (send) => this.huddleFmMod?.channelConnected(send),
+          onHuddleFmMessage: (message) => this.huddleFmMod?.channelMessage(message),
+          onHuddleFmEnded: () => this.huddleFmMod?.channelDisconnected(),
+        },
+      });
     const call = createHuddleCall({
       teams,
-      createMedia: createMediaSession,
+      createMedia,
       preferences: loadPreferences(localStorage),
       savePreferences: (preferences) => savePreferences(localStorage, preferences),
     });
@@ -200,12 +249,19 @@ export default class BetterHuddles extends SlickPlugin<typeof meta.settings> {
     this.talkHold.set(this.config.talkHold);
     this.compactNoVideo.set(this.config.compactNoVideo !== false);
     this.participantSide.set(this.config.participantSide);
+    this.huddleFmCollapsePlayer.set(this.config.huddleFmCollapsePlayer !== false);
+    this.huddleFmHideTile.set(!!this.config.huddleFmHideTile);
+    this.huddleFmHideCaptions.set(this.config.huddleFmHideCaptions !== false);
+    this.huddleFmMediaKeys.set(this.config.huddleFmMediaKeys !== false);
     if (changed.includes('layout') && this.config.layout !== 'separate') this.inlineLayout.set(this.config.layout);
     if (changed.includes('layout') && this.call && this.call.state.get().status !== 'idle')
       this.presentation?.show(this.config.layout === 'separate');
   }
 
   async stop() {
+    // HuddleFM leaves first, while the call's data channel can still carry it.
+    this.huddleFmMod?.stop();
+    this.huddleFmMod = null;
     this.preview = null;
     this.previewWindow = null;
     this.unsubscribeCall?.();
@@ -296,24 +352,79 @@ export default class BetterHuddles extends SlickPlugin<typeof meta.settings> {
     });
   }
 
-  /** Slack's thread pane, once its chunk has loaded; until then threads open in Slack itself. */
-  private findSlackThread() {
-    if (this.slackThread) return this.slackThread;
+  /**
+   * Slack's own chrome for panes rendered outside its React tree: the team's
+   * store, window context and drag-and-drop, plus the per-window modal
+   * container and clipboard handler its menus and dialogs need. Once its
+   * chunk has loaded; until then, panes open in Slack itself.
+   */
+  private findSlackWindowChrome(): SlackWindowChrome | null {
+    if (this.slackChrome) return this.slackChrome;
     const Provider = this.api.getExport<any>(isChildWindowProvider);
-    const Thread = this.api.getExport<any>(isThreadPane(this.api.getValueSource));
     const Modals = this.api.getExport<any>(isModalContainer);
     const Clipboard = this.api.getExport<any>(isClipboardHandler);
     const WindowContext = this.api.getExport<any>(isWindowContext);
-    if (!Provider || !Thread || !Modals || !WindowContext) return null;
-    this.slackThread = createSlackThread({
+    if (!Provider || !Modals || !WindowContext) return null;
+    this.slackChrome = createSlackWindowChrome({
       Provider,
-      Thread,
       Modals,
       Clipboard,
       WindowContext,
       teamId: () => this.api.redux.getRawState()?.selfTeamIds?.teamId,
     });
+    return this.slackChrome;
+  }
+
+  /** Slack's thread pane, once its chunk has loaded; until then threads open in Slack itself. */
+  private findSlackThread() {
+    if (this.slackThread) return this.slackThread;
+    const Thread = this.api.getExport<any>(isThreadPane(this.api.getValueSource));
+    const chrome = this.findSlackWindowChrome();
+    if (!Thread || !chrome) return null;
+    this.slackThread = createSlackThread({ Thread, chrome });
     return this.slackThread;
+  }
+
+  /** HuddleFM's options, read live each time the mod follows them. */
+  private huddleFmOptions(): Options {
+    const { huddleFmCollapsePlayer, huddleFmHideTile, huddleFmHideCaptions, huddleFmMediaKeys } = this;
+    return {
+      get collapsePlayer() {
+        return huddleFmCollapsePlayer.get();
+      },
+      get hideTile() {
+        return huddleFmHideTile.get();
+      },
+      get hideCaptions() {
+        return huddleFmHideCaptions.get();
+      },
+      get mediaKeys() {
+        return huddleFmMediaKeys.get();
+      },
+    };
+  }
+
+  /** HuddleFM in the call window: its bar, with the bot left out of the stage and captions. */
+  private huddleFmServices(doc: Document): HuddleUiServices['huddleFm'] {
+    const mod = this.huddleFmMod;
+    if (!mod) return null;
+    // Slack's own chrome around the bar, so what it opens — a dialog, a menu —
+    // lands in the window the bar is in, as the thread pane's does.
+    const chrome = this.findSlackWindowChrome();
+    const Bar: NonNullable<HuddleUiServices['huddleFm']>['Bar'] = chrome
+      ? ({ className, onClassName }) => (
+          <chrome.view view={doc.defaultView!}>
+            <mod.Bar className={className} onClassName={onClassName} />
+          </chrome.view>
+        )
+      : mod.Bar;
+    return {
+      Bar,
+      useBot: () => mod.useBotUserId(),
+      useHideTile: () => React.useSyncExternalStore(this.huddleFmHideTile.subscribe, this.huddleFmHideTile.get),
+      useHideCaptions: () =>
+        React.useSyncExternalStore(this.huddleFmHideCaptions.subscribe, this.huddleFmHideCaptions.get),
+    };
   }
 
   private services(call: HuddleCall, doc: Document, detached: boolean): HuddleUiServices {
@@ -456,6 +567,7 @@ export default class BetterHuddles extends SlickPlugin<typeof meta.settings> {
       setTalkHold: (seconds) => {
         void this.api.settings.set('talkHold', seconds);
       },
+      huddleFm: this.huddleFmServices(doc),
     };
   }
 }

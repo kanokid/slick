@@ -240,11 +240,18 @@ function SignalIndicator({
 
 function useCallMeta(): string {
   const state = useCallState();
+  const { huddleFm } = useHuddleUi();
   const now = useNow(DURATION_TICK_MS, state.status === 'connected');
+  // A hidden HuddleFM tile isn't a person in the huddle either.
+  const hideBotTile = huddleFm?.useHideTile() ?? false;
+  const botUser = huddleFm?.useBot();
   if (state.status === 'failed') return 'Not connected';
   if (state.status !== 'connected') return 'Connecting…';
   if (state.connectionHealth === 'reconnecting') return 'Reconnecting…';
-  return `${peopleCountLabel(state.participants.length)} · ${formatHuddleDuration((now - state.connectedAt) / 1000)}`;
+  const people = hideBotTile
+    ? state.participants.filter((userId) => userId !== botUser).length
+    : state.participants.length;
+  return `${peopleCountLabel(people)} · ${formatHuddleDuration((now - state.connectedAt) / 1000)}`;
 }
 
 function PresentationButton() {

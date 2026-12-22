@@ -476,6 +476,8 @@ export const CALL_WINDOW_CSS = `
 .sbh-control--warning:hover:not(:disabled) { filter: brightness(0.9); }
 .sbh-control--danger, .sbh-control--danger:hover:not(:disabled) { width: 52px; border-radius: 26px; background: var(--sbh-danger); color: #ffffff; }
 .sbh-control--active:hover:not(:disabled), .sbh-control--danger:hover:not(:disabled) { filter: brightness(1.1); }
+/* HuddleFM's bar holds the song beside its controls, so it's a pill, not a round button. */
+.sbh-controls .huddlefm-bar { border-radius: 999px; }
 .sbh-failure {
   display: grid;
   align-content: center;

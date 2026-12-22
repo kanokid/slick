@@ -92,6 +92,12 @@ function HandButton({ onControlError }: Pick<ControlsProps, 'onControlError'>) {
   );
 }
 
+function HuddleFmButton() {
+  const { huddleFm } = useHuddleUi();
+  if (!huddleFm) return null;
+  return <huddleFm.Bar className="sbh-control" onClassName="sbh-control sbh-control--active" />;
+}
+
 function LeaveButton() {
   const { call } = useHuddleUi();
   return <ControlButton label="Leave huddle" icon="phone-off" tone="danger" onClick={() => void call.leave()} />;
@@ -222,6 +228,7 @@ export function Controls({ onControlError, fullscreen, onToggleFullscreen, onTog
     ),
     pinSettings: <ControlButton label="Huddle settings" icon="settings" onClick={onToggleSettings} />,
     pinThread: <ThreadButton onControlError={onControlError} />,
+    pinHuddleFm: <HuddleFmButton />,
     pinTopic: <HuddleTopic />,
     pinInvite: <InvitePeople />,
   };
