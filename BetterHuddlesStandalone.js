@@ -48557,6 +48557,12 @@ var settings = {
     description: "Use a narrower participant strip during screen sharing. Photos stay square and cameras keep their video shape.",
     default: true
   },
+  huddleFmBotId: {
+    type: "text",
+    label: "HuddleFM's user ID",
+    description: "Treated as this workspace's HuddleFM without searching for it. Empty finds HuddleFM by its name.",
+    default: "U0BPZ4HM78S"
+  },
   huddleFmCollapsePlayer: {
     type: "boolean",
     label: "Shrink HuddleFM's message",
@@ -50965,6 +50971,7 @@ var memberNames = (member) => [member.profile?.display_name, member.profile?.rea
   (name) => Boolean(name)
 );
 var isBotName = (name) => name.toLowerCase().replace(/\s+/g, "").includes("huddlefm");
+var botUserToFollow = (pinned, heard, chosen) => pinned.trim() || heard || chosen || void 0;
 var BOT_SEARCH_LIMIT = 20;
 var BOT_SEARCH_RETRY_MS = 1500;
 var COMPACT_WIDTH = 960;
@@ -50998,7 +51005,7 @@ var HuddleFMMod = class {
     this.client = new HuddleFMClient(
       () => members.selfId(),
       (text) => host.log(text),
-      () => botUser.get() || void 0,
+      () => botUserToFollow(host.options.botId, void 0, botUser.get()),
       { client: host.client }
     );
     this.mediaKeys = host.options.mediaKeys ? new MediaKeys(
@@ -51016,7 +51023,7 @@ var HuddleFMMod = class {
       },
       openSlackSettings: (tab) => this.openSlackSettings(tab),
       huddleFM: {
-        useChosen: () => botUser.use() || void 0,
+        useChosen: () => botUserToFollow(host.options.botId, void 0, botUser.use()),
         find: () => this.findBots(),
         choose: (userId) => botUser.set(userId),
         start: () => this.inviteBot()
@@ -51083,9 +51090,9 @@ var HuddleFMMod = class {
       return /* @__PURE__ */ React.createElement("div", { className: "huddlefm-collapsed" }, /* @__PURE__ */ React.createElement("span", null, "HuddleFM's controls are in the huddle bar."), /* @__PURE__ */ React.createElement(Button, { type: "outline", size: "small", onClick: () => setExpanded(true) }, "Show player"));
     });
   }
-  /** The bot's user: the one in this huddle, or the last one seen. */
+  /** The bot's user: the one pinned in settings, the one in this huddle, or the last one seen. */
   botUserId() {
-    return this.client.botUserId ?? (this.host.botUser.get() || void 0);
+    return botUserToFollow(this.host.options.botId, this.client.botUserId, this.host.botUser.get());
   }
   /** The bot's user, read reactively: the bar, tiles and captions follow it. */
   useBotUserId() {
@@ -51187,7 +51194,7 @@ var HuddleFMMod = class {
   /** Invites the chosen HuddleFM to the huddle you're in. */
   async inviteBot() {
     const channel = this.host.activeHuddleChannel();
-    const bot = this.host.botUser.get();
+    const bot = botUserToFollow(this.host.options.botId, void 0, this.host.botUser.get());
     if (!channel || !bot) {
       this.host.log(
         channel ? "Can't start HuddleFM: none is chosen" : "Can't start HuddleFM: couldn't find the huddle you're in"
@@ -54800,6 +54807,7 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
     "talkHold",
     "compactControls",
     "autoHideControls",
+    "huddleFmBotId",
     "huddleFmCollapsePlayer",
     "huddleFmHideTile",
     "huddleFmHideCaptions",
@@ -54827,6 +54835,7 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
   showTalking = createValueStore(true);
   talkHold = createValueStore(5);
   // HuddleFM's settings, mirrored so the call window follows them live.
+  huddleFmBotId = createValueStore("U0BPZ4HM78S");
   huddleFmCollapsePlayer = createValueStore(true);
   huddleFmHideTile = createValueStore(false);
   huddleFmHideCaptions = createValueStore(true);
@@ -54849,6 +54858,7 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
     this.compactNoVideo.set(this.config.compactNoVideo !== false);
     this.participantSide.set(this.config.participantSide);
     this.inlineLayout.set(this.config.layout === "separate" ? "page" : this.config.layout);
+    this.huddleFmBotId.set(typeof this.config.huddleFmBotId === "string" ? this.config.huddleFmBotId : "U0BPZ4HM78S");
     this.huddleFmCollapsePlayer.set(this.config.huddleFmCollapsePlayer !== false);
     this.huddleFmHideTile.set(!!this.config.huddleFmHideTile);
     this.huddleFmHideCaptions.set(this.config.huddleFmHideCaptions !== false);
@@ -54970,6 +54980,7 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
     this.talkHold.set(this.config.talkHold);
     this.compactNoVideo.set(this.config.compactNoVideo !== false);
     this.participantSide.set(this.config.participantSide);
+    this.huddleFmBotId.set(typeof this.config.huddleFmBotId === "string" ? this.config.huddleFmBotId : "U0BPZ4HM78S");
     this.huddleFmCollapsePlayer.set(this.config.huddleFmCollapsePlayer !== false);
     this.huddleFmHideTile.set(!!this.config.huddleFmHideTile);
     this.huddleFmHideCaptions.set(this.config.huddleFmHideCaptions !== false);
@@ -55095,8 +55106,11 @@ var BetterHuddles = class extends import_slick.SlickPlugin {
   }
   /** HuddleFM's options, read live each time the mod follows them. */
   huddleFmOptions() {
-    const { huddleFmCollapsePlayer, huddleFmHideTile, huddleFmHideCaptions, huddleFmMediaKeys } = this;
+    const { huddleFmBotId, huddleFmCollapsePlayer, huddleFmHideTile, huddleFmHideCaptions, huddleFmMediaKeys } = this;
     return {
+      get botId() {
+        return huddleFmBotId.get();
+      },
       get collapsePlayer() {
         return huddleFmCollapsePlayer.get();
       },
