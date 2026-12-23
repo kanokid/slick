@@ -9,6 +9,7 @@ In a PR that changes something users will notice, add a line under **Unreleased*
 ### New
 
 - BetterHuddles runs HuddleFM in its own huddle window: pin **HuddleFM** to the toolbar for the song bar and its popover, with HuddleFM's message, tile and captions settings under Huddle settings.
+- BetterHuddles HuddleFM clings to the user id in **HuddleFM's user ID** instead of searching for the bot by name; empty the setting to go back to finding it.
 - BetterHuddles keeps people who are talking visible when **Hide non-video participants** is on, and holds their tile for a few seconds after they stop so it doesn't flash; set **Keep talking participants for (seconds)** or turn off **Show talking participants** in Huddle settings.
 
 ### Fixed

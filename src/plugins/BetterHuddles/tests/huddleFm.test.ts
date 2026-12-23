@@ -11,7 +11,7 @@ const bundle = await build({
   platform: 'node',
   format: 'esm',
 });
-const { findButton, isBotName, memberNames } = await import(
+const { botUserToFollow, findButton, isBotName, memberNames } = await import(
   `data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0]!.text).toString('base64')}`
 );
 
@@ -34,6 +34,14 @@ it('treats any name with HuddleFM in it as the bot, spacing aside', () => {
   assert.equal(isBotName('The HuddleFM App'), true);
   assert.equal(isBotName('John Doe'), false);
   assert.equal(isBotName(''), false);
+});
+
+it('follows the pinned user id over the heard and chosen ones, falling back in order', () => {
+  assert.equal(botUserToFollow('U0BPZ4HM78S', 'UHEARD1111', 'UCHOSE1111'), 'U0BPZ4HM78S');
+  assert.equal(botUserToFollow('  U0BPZ4HM78S  ', undefined, ''), 'U0BPZ4HM78S');
+  assert.equal(botUserToFollow('', 'UHEARD1111', 'UCHOSE1111'), 'UHEARD1111');
+  assert.equal(botUserToFollow('   ', undefined, 'UCHOSE1111'), 'UCHOSE1111');
+  assert.equal(botUserToFollow('', undefined, ''), undefined);
 });
 
 it('finds a button in a message’s blocks, nested or an accessory, with its block', () => {

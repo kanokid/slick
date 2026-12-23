@@ -24,6 +24,10 @@ export const memberNames = (member: SlackUser) =>
     (name): name is string => Boolean(name),
   );
 export const isBotName = (name: string) => name.toLowerCase().replace(/\s+/g, '').includes('huddlefm');
+
+/** The bot to follow: the one pinned in settings, else the one heard in this huddle, or the last one chosen. */
+export const botUserToFollow = (pinned: string, heard: string | undefined, chosen: string) =>
+  pinned.trim() || heard || chosen || undefined;
 /** The most users the search for HuddleFM returns. */
 const BOT_SEARCH_LIMIT = 20;
 /** How long to wait before searching again when nobody turned up. */
@@ -97,6 +101,8 @@ export type SlackElements = {
 
 /** HuddleFM's options, which each mod shows in its own preferences. */
 export type Options = {
+  /** the user id pinned as HuddleFM, which wins over any found one; empty finds it by name */
+  botId: string;
   /** shrink the player message while the controls are in the huddle bar */
   collapsePlayer: boolean;
   hideTile: boolean;
@@ -189,7 +195,7 @@ export class HuddleFMMod {
     this.client = new HuddleFMClient(
       () => members.selfId(),
       (text) => host.log(text),
-      () => botUser.get() || undefined,
+      () => botUserToFollow(host.options.botId, undefined, botUser.get()),
       { client: host.client },
     );
     // read once: changing it takes effect the next time the plugin starts, as
@@ -209,7 +215,7 @@ export class HuddleFMMod {
       },
       openSlackSettings: (tab) => this.openSlackSettings(tab),
       huddleFM: {
-        useChosen: () => botUser.use() || undefined,
+        useChosen: () => botUserToFollow(host.options.botId, undefined, botUser.use()),
         find: () => this.findBots(),
         choose: (userId) => botUser.set(userId),
         start: () => this.inviteBot(),
@@ -292,9 +298,9 @@ export class HuddleFMMod {
     });
   }
 
-  /** The bot's user: the one in this huddle, or the last one seen. */
+  /** The bot's user: the one pinned in settings, the one in this huddle, or the last one seen. */
   private botUserId() {
-    return this.client.botUserId ?? (this.host.botUser.get() || undefined);
+    return botUserToFollow(this.host.options.botId, this.client.botUserId, this.host.botUser.get());
   }
 
   /** The bot's user, read reactively: the bar, tiles and captions follow it. */
@@ -414,7 +420,7 @@ export class HuddleFMMod {
   /** Invites the chosen HuddleFM to the huddle you're in. */
   private async inviteBot() {
     const channel = this.host.activeHuddleChannel();
-    const bot = this.host.botUser.get();
+    const bot = botUserToFollow(this.host.options.botId, undefined, this.host.botUser.get());
     if (!channel || !bot) {
       this.host.log(
         channel ? "Can't start HuddleFM: none is chosen" : "Can't start HuddleFM: couldn't find the huddle you're in",

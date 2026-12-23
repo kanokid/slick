@@ -61,6 +61,7 @@ export default class BetterHuddles extends SlickPlugin<typeof meta.settings> {
     'talkHold',
     'compactControls',
     'autoHideControls',
+    'huddleFmBotId',
     'huddleFmCollapsePlayer',
     'huddleFmHideTile',
     'huddleFmHideCaptions',
@@ -89,6 +90,7 @@ export default class BetterHuddles extends SlickPlugin<typeof meta.settings> {
   private readonly showTalking = createValueStore(true);
   private readonly talkHold = createValueStore(5);
   // HuddleFM's settings, mirrored so the call window follows them live.
+  private readonly huddleFmBotId = createValueStore('U0BPZ4HM78S');
   private readonly huddleFmCollapsePlayer = createValueStore(true);
   private readonly huddleFmHideTile = createValueStore(false);
   private readonly huddleFmHideCaptions = createValueStore(true);
@@ -112,6 +114,7 @@ export default class BetterHuddles extends SlickPlugin<typeof meta.settings> {
     this.compactNoVideo.set(this.config.compactNoVideo !== false);
     this.participantSide.set(this.config.participantSide);
     this.inlineLayout.set(this.config.layout === 'separate' ? 'page' : this.config.layout);
+    this.huddleFmBotId.set(typeof this.config.huddleFmBotId === 'string' ? this.config.huddleFmBotId : 'U0BPZ4HM78S');
     this.huddleFmCollapsePlayer.set(this.config.huddleFmCollapsePlayer !== false);
     this.huddleFmHideTile.set(!!this.config.huddleFmHideTile);
     this.huddleFmHideCaptions.set(this.config.huddleFmHideCaptions !== false);
@@ -249,6 +252,7 @@ export default class BetterHuddles extends SlickPlugin<typeof meta.settings> {
     this.talkHold.set(this.config.talkHold);
     this.compactNoVideo.set(this.config.compactNoVideo !== false);
     this.participantSide.set(this.config.participantSide);
+    this.huddleFmBotId.set(typeof this.config.huddleFmBotId === 'string' ? this.config.huddleFmBotId : 'U0BPZ4HM78S');
     this.huddleFmCollapsePlayer.set(this.config.huddleFmCollapsePlayer !== false);
     this.huddleFmHideTile.set(!!this.config.huddleFmHideTile);
     this.huddleFmHideCaptions.set(this.config.huddleFmHideCaptions !== false);
@@ -387,8 +391,11 @@ export default class BetterHuddles extends SlickPlugin<typeof meta.settings> {
 
   /** HuddleFM's options, read live each time the mod follows them. */
   private huddleFmOptions(): Options {
-    const { huddleFmCollapsePlayer, huddleFmHideTile, huddleFmHideCaptions, huddleFmMediaKeys } = this;
+    const { huddleFmBotId, huddleFmCollapsePlayer, huddleFmHideTile, huddleFmHideCaptions, huddleFmMediaKeys } = this;
     return {
+      get botId() {
+        return huddleFmBotId.get();
+      },
       get collapsePlayer() {
         return huddleFmCollapsePlayer.get();
       },

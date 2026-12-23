@@ -104,6 +104,12 @@ export const settings = {
       'Use a narrower participant strip during screen sharing. Photos stay square and cameras keep their video shape.',
     default: true,
   },
+  huddleFmBotId: {
+    type: 'text',
+    label: "HuddleFM's user ID",
+    description: "Treated as this workspace's HuddleFM without searching for it. Empty finds HuddleFM by its name.",
+    default: 'U0BPZ4HM78S',
+  },
   huddleFmCollapsePlayer: {
     type: 'boolean',
     label: "Shrink HuddleFM's message",
