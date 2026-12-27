@@ -85,3 +85,29 @@ https://raw.githubusercontent.com/kanokid/slick/plugins/LocaleLock.user.js
 - **Browser language** — answer `navigator.language` with your Slack language, so scripts that ask follow it too. On by default.
 
 The source lives on the [`feat/locale-lock`](https://github.com/kanokid/slick/tree/feat/locale-lock) branch. If Locale Lock is ever built into Slick itself, remove the user-added copy so the built-in one takes over.
+
+## Rich Blocks
+
+Add rich blocks of content to your messages! Put the fence on its own line in the composer — `;;;` by default, change it in the settings — with the block's name after it, and what you type under it sends as real Slack blocks instead of plain text. A popup suggests the blocks that can go in your fence as you type, and editing a message that already has blocks loads them back into the composer in the same fence notation.
+
+The plugin installs off; turn it on in Slick's plugin settings after installing.
+
+**Desktop app** — in Slack, open **Preferences → Install plugins → From a URL** and paste:
+
+```
+https://raw.githubusercontent.com/kanokid/slick/plugins/RichBlocks.js
+```
+
+**Browser (userscript manager)** — install in Tampermonkey or Violentmonkey with this URL:
+
+```
+https://raw.githubusercontent.com/kanokid/slick/plugins/RichBlocks.user.js
+```
+
+### Settings
+
+- **Fence** — `;;;` by default. The text that opens and closes a block, up to 16 characters.
+- **Show popup** — on by default. The popup that suggests blocks while you type inside one.
+- **Maximum popup length** — 7 by default. How many suggestions the popup shows at once (3 to 20).
+- **Advanced settings & power blocks** — off by default. Turns on client-specific sections, which only show their content on desktop, iOS or Android, and custom JSON blocks, which send raw Block Kit. If you send those, people on clients you didn't name may see nothing there, and Slack may reject the message outright.
+- **Force JSON unparser** — off by default, under advanced. When you edit a message, always loads it back as raw block JSON instead of fence notation, for blocks that carry settings fence notation can't express.
